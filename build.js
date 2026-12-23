@@ -14,6 +14,10 @@ const test = process.argv.includes('--test');
     const mark = '  function boot() {';
     if (!src.includes(mark)) throw new Error('boot() 위치를 찾지 못했습니다');
     src = src.replace(mark, hook + mark);
+    // 자동 플레이는 중·상 난이도도 바로 돌려야 하므로 test.html에서만 전 난이도를 연다
+    const lock = 'const TEST_UNLOCK_ALL = false;';
+    if (!src.includes(lock)) throw new Error('TEST_UNLOCK_ALL 위치를 찾지 못했습니다');
+    src = src.replace(lock, 'const TEST_UNLOCK_ALL = true;');
   }
   const out = await minify(src, {
     collapseWhitespace: true,
