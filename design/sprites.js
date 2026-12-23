@@ -465,3 +465,4 @@ for (const k in ref) {
   ref[k].pal = Object.fromEntries(Object.entries(ref[k].pal).map(([c, v]) => [c, c === 'K' ? K : v]));
   module.exports[k] = ref[k];
 }
+delete module.exports.core; // 마왕은 king1~king6으로 대체

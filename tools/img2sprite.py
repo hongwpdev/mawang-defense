@@ -28,7 +28,7 @@ SPRITES = {
     'golem':    ('골렘',        'monsters.jpg', (571, 834, 711, 957), 32, {}),
     'eye':      ('마법 눈알',   'monsters.jpg', (1488, 834, 1627, 957), 32, {}),
 }
-# 마왕 시안 6종. KING에 적힌 것이 게임에 들어간다 (core)
+# 마왕 6종 (판마다 무작위로 한 명이 나온다)
 KINGS = {
     'king1': ('01 클래식 갑옷', 'king.jpg', (511, 319, 629, 419), 32, {}),
     'king2': ('02 귀여운 SD',   'king.jpg', (1146, 471, 1264, 591), 32, {}),
@@ -37,7 +37,6 @@ KINGS = {
     'king5': ('05 타락한 국왕', 'king.jpg', (1146, 761, 1264, 861), 32, {}),
     'king6': ('06 이계 대마왕', 'king.jpg', (1784, 913, 1902, 1033), 32, {}),
 }
-KING = 'king1'
 
 
 def fg_mask(a, tol):
@@ -121,8 +120,7 @@ def main():
     result = {}
     for key, (name, src, box, n, kw) in {**SPRITES, **KINGS}.items():
         result[key] = to_sprite(name, *convert(src, box, n, **kw))
-    game = {k: v for k, v in result.items() if k in SPRITES}
-    game['core'] = dict(result[KING], name='마왕')
+    game = result
     with open(os.path.join(ROOT, 'ref-sprites.json'), 'w', encoding='utf-8') as f:
         json.dump(game, f, ensure_ascii=False, indent=1)
     print(len(game), 'sprites →', 'design/ref-sprites.json')
@@ -140,7 +138,7 @@ def main():
             for j, bg in enumerate(((107, 68, 35), (26, 36, 38))):
                 d.rectangle([X + 264, Y + 22 + j * 66, X + 326, Y + 84 + j * 66], fill=bg)
                 sheet.paste(small, (X + 265, Y + 23 + j * 66), small)
-            d.text((X + 4, Y + 4), k + (' *' if k == KING else ''), fill=(255, 255, 255))
+            d.text((X + 4, Y + 4), k, fill=(255, 255, 255))
         sheet.save(sys.argv[1])
 
 
