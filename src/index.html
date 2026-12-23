@@ -3398,6 +3398,7 @@
 
   // 첫 입력에서 오디오를 켜고, 버튼·메뉴를 누를 때마다 딸깍 소리를 낸다
   window.addEventListener('pointerdown', audioInit);
+  window.addEventListener('click', audioInit); // 일부 환경은 click에서만 소리 시작을 허용한다
   window.addEventListener('keydown', audioInit);
   document.addEventListener('click', (ev) => {
     if (ev.target.closest('button, .mi, .perk-card, .diff-card')) sfx('ui');
