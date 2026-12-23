@@ -400,7 +400,7 @@
       <div class="card">
         <strong style="color:#c084fc">5. 10웨이브 완주 & 3택 변이 카드</strong>
         쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요.<br>
-        매 웨이브 클리어 시 <strong>곡괭이 +5</strong>와 함께 <strong>변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
+        매 웨이브 클리어 시 <strong>곡괭이</strong>(하 +4, 중·상 +3)와 함께 <strong>변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
       </div>
     </div>
     <div id="tab-perks" class="card-list" style="display:none;"></div>
@@ -845,7 +845,7 @@
   const MONSTER_DEFS = {
     slime:    { name: '슬라임',    soil: 1, hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
     skeleton: { name: '해골 병사', soil: 3, hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage', weak: 'healer', color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~5에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받지만, 치유 사제의 성스러운 탄에는 2배로 약합니다.' },
-    golem:    { name: '골렘',      soil: 6, hp: 150, atk: 20, speed: 0.6,  atkCd: 1.3,  range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '양분이 가득 찬 흙(6)에서만 탄생. 느리지만 단단하고, 번식하지 않는 대신 해골을 재료로 흡수할수록 공격력이 자랍니다. 보스 용사의 공격을 절반만 받습니다.' },
+    golem:    { name: '골렘',      soil: 6, hp: 150, atk: 20, speed: 0.6,  atkCd: 1.3,  range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '던전에 최대 3마리. 양분이 가득 찬 흙(6)에서만 탄생. 느리지만 단단하고, 번식하지 않는 대신 해골을 재료로 흡수할수록 공격력이 자랍니다. 보스 용사의 공격을 절반만 받습니다.' },
     eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,   strong: 'healer', color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 2 이상이면서 양분 이상인 흙에서 탄생(화염 술사·치유 사제가 쓰러진 자리). 직선 시야 원거리 터렛. 뒤에 숨은 치유 사제를 저격해 2배 피해. 매복실에서 치명타 2배.' }
   };
 
@@ -866,6 +866,7 @@
     { name: '타락 군주', desc: '해골 병사가 두 번 되살아남' },
     { name: '공허 군주', desc: '몬스터 상한 +6' }
   ];
+  const GOLEM_MAX = 3; // 던전에 동시에 둘 수 있는 골렘 수
   const kingIs = n => state.king === n - 1; // n = 1~6
   const kingKey = () => 'king' + (state.king + 1);
   const kingText = () => `이번 판의 마왕: ${KING_DEFS[state.king].name} · ${KING_DEFS[state.king].desc}`;
@@ -914,14 +915,14 @@
       label: '하',
       name: '하 · 입문',
       color: '#4ade80',
-      startPick: 12,
-      wavePick: 6,
+      startPick: 9,
+      wavePick: 4,
       maxCoreHp: 5,
-      hpMult: 1.04,
-      atkMult: 1.0,
+      hpMult: 1.28,
+      atkMult: 1.14,
       speedMult: 0.96,
-      hpGrow: 0.25,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.16,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.3,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.19,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       // 난이도별 규칙: heal 2=웨이브마다 / 1=보스 웨이브만 / 0=없음, forecast 2=구성+추천 진형 / 1=구성 / 0=인원수만
       heal: 2,
@@ -937,13 +938,13 @@
       label: '중',
       name: '중 · 도전',
       color: '#fbbf24',
-      startPick: 10,
-      wavePick: 5,
+      startPick: 8,
+      wavePick: 3,
       maxCoreHp: 5,
-      hpMult: 1.1,
-      atkMult: 1.05,
+      hpMult: 1.18,
+      atkMult: 1.08,
       speedMult: 1.0,
-      hpGrow: 0.26,   // 웨이브마다 용사 체력이 늘어나는 폭
+      hpGrow: 0.27,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       heal: 1,
@@ -959,14 +960,14 @@
       label: '상',
       name: '상 · 지옥',
       color: '#f87171',
-      startPick: 9,
-      wavePick: 4,
+      startPick: 7,
+      wavePick: 3,
       maxCoreHp: 4,
-      hpMult: 1.28,
-      atkMult: 1.22,
+      hpMult: 1.14,
+      atkMult: 1.1,
       speedMult: 1.08,
-      hpGrow: 0.26,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.24,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.16,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       heal: 0,
       forecast: 0,
@@ -1320,7 +1321,8 @@
   // 흙의 양분/마력으로 예상 스폰 몬스터 결정
   function getPredictedSpawn(cell) {
     if (cell.mana >= 2 && cell.mana >= cell.nutrient) return 'eye';
-    if (cell.nutrient >= MONSTER_DEFS.golem.soil) return 'golem';
+    // 골렘은 던전에 GOLEM_MAX마리까지만. 넘으면 같은 흙에서 해골 병사가 태어난다
+    if (cell.nutrient >= MONSTER_DEFS.golem.soil && state.monsters.filter(m => m.kind === 'golem').length < GOLEM_MAX) return 'golem';
     if (cell.nutrient >= MONSTER_DEFS.skeleton.soil) return 'skeleton';
     if (cell.nutrient >= MONSTER_DEFS.slime.soil) return 'slime';
     return null;
@@ -1437,9 +1439,9 @@
     kill:  () => { tone(440, 0.08, 'square', 0.07, 0, 220); tone(220, 0.12, 'square', 0.07, 0.08, 80); },
     hurt:  () => { noise(0.3, 0.32); tone(80, 0.4, 'sawtooth', 0.18, 0, 30); },
     start: () => arp([220, 277, 330, 440], 0.09, 0.11, 'square', 0.08),
-    clear: () => arp([523, 659, 784, 1047], 0.1, 0.14, 'square', 0.08),
-    over:  () => arp([440, 392, 349, 330, 220], 0.28, 0.32, 'triangle', 0.2),
-    win:   () => arp([523, 523, 523, 659, 784, 659, 784, 1047], 0.13, 0.16, 'square', 0.08)
+    clear: () => jingle('clear'),
+    over:  () => jingle('over'),
+    win:   () => jingle('win')
   };
   const sfxLast = {};
   function sfx(name) {
@@ -1449,30 +1451,75 @@
     SFX[name]();
   }
 
-  // BGM: 한 글자가 8분음표 한 칸. a=라(기준음)부터 반음씩 올라가고 '-'는 쉼표.
+  // BGM과 징글. 악보 원본은 design/bgm-score.txt이고 `node tools/score2song.js`가 아래 블록을 만든다.
+  // 한 글자가 8분음표 한 칸: 문자코드-48 = 기준음(멜로디 C4, 베이스 G1)에서 올라간 반음 수, '-' 쉼표, '~' 앞 음 유지
   // m: 멜로디(사각파), b: 베이스(삼각파), d: 드럼(k 킥, s 스네어, h 하이햇), sp: 한 칸 길이(초)
-  // 코드 진행은 모두 Am → G → F → E (어두운 던전 느낌의 진행)
   const SONGS = {
     title: {
-      sp: 0.22,
-      m: 'm---t---o---r---p---m---o---l---mopt-pomkmor-omkikmp-mkihlot-x-t',
-      b: 'a---a---k---k---i---i---h---h---a-m-a-m-k-w-k-w-i-u-i-u-h-t-h-t-',
-      d: 'k-------k-------k-------k---s-s-k-h-s-h-k-h-s-h-k-h-s-h-k-h-ssss'
+      sp: 0.429,
+      m: '2~-59~--:~9~7~--5~-42~--4~5~9~-->~-<:~9~7~9:9~--A~@>=~9~>~~~----',
+      b: '7~~~7~--3~~~2~--0~~~3~--2~-2>~--7~C~3~?~0~<~2~>~3~0~2~>~7~2~7~--',
+      d: 'k-----h-k---s-h-k--hs--hk-h-s-ksk-h-s-hkk-h-s-h-k-hks-hsk-s-k---'
     },
     prep: {
-      sp: 0.27,
-      m: 'a-d-h-d-f-i-m-i-h-l-o-l-m-k-h-d-a-d-h-m-f-i-m-r-h-l-o-t-m---h---',
-      b: 'a-------f-------h-------a---h---a-------f-------h-------a-------',
-      d: 'h---h---h---h---h---h---h---h-h-h---h---h---h---h---h---h---h-h-'
+      sp: 0.545,
+      m: '--4---5---4-------<---;-9--------->---<-;---8-----9-<-;-9~------',
+      b: '>---9--->---9---:---<--->---9---7---:---9---9---:---9--->-------',
+      d: 'k-----h-----k-h-k-----h-----k---k-----h-----s---k-----h-k-------'
     },
     battle: {
-      sp: 0.15,
-      m: 'm-mpt-pmk-kor-oki-imp-mih-lottxtm-mpt-ywr-rwy-wrp-ptu-tpo-lotxt-',
-      b: 'amamamamkwkwkwkwiuiuiuiuhthththtamamamamkwkwkwkwiuiuiuiuhthththt',
-      d: 'k-s-k-s-k-s-k-s-k-s-k-s-k-s-kssskhshkhshkhshkhshkhshkhshkhshksss'
+      sp: 0.3,
+      m: '@-CB@-;-<-;9;~--@-CBE-C-B~>~;~--C-CB@->-<-<>@~--E-CBC-@-B-?-@~--',
+      b: '9E9E9E9E5A5A4@4@9E9E>J>J7C7C4@4@<H<H7C7C5A5A5A7C>J<H;G9E4@4@9---',
+      d: 'khshkkshkhshkhsskhshkkshkhshkskskhshkkshkhshkhshkhshkkshksksk-s-'
+    },
+    boss: {
+      sp: 0.25,
+      m: 'CFECBCE-FJHFE~--CFECI-H-FECBC~--J-HFH-FEF-ECE~--HFECBCEFH-B-C~--',
+      b: '<H<H;G<H?K?K>J>J<H<H8D8D7C7C<H7C8D8D:F:F<H<H7C7C5A5A7C7C7C7C<-7-',
+      d: 'khskkhshkhskksshkhskkhshkskskhsskhskkhshkhskkhsskhskksshksksk-ks'
+    },
+    clear: {
+      sp: 0.167,
+      m: '<@CH~',
+      b: 'A-<A~',
+      d: 'k-hs-'
+    },
+    win: {
+      sp: 0.2,
+      m: '777<~@CH~',
+      b: '<<<A~A<A~',
+      d: 'k-ks-hks-'
+    },
+    over: {
+      sp: 0.25,
+      m: '7~6~5~4~',
+      b: '<~;~:~5~',
+      d: 'k---s-k-'
     }
   };
-  SONGS.boss = Object.assign({}, SONGS.battle, { sp: 0.125, tr: 3 }); // 보스 웨이브: 더 빠르고 단3도 높게
+
+  // 곡의 i번째 칸을 when초 뒤에 울린다
+  function playStep(song, i, when) {
+    const note = (track, baseHz, type, vol) => {
+      const semis = track.charCodeAt(i) - 48;
+      if (semis < 0 || semis > 42) return; // 쉼표 또는 유지
+      let len = 1;
+      while (track[i + len] === '~') len++;
+      tone(baseHz * 2 ** (semis / 12), len * song.sp * 0.95, type, vol, when);
+    };
+    note(song.m, 261.63, 'square', 0.045);
+    note(song.b, 49, 'triangle', 0.16);
+    if (song.d[i] === 'k') tone(130, 0.1, 'sine', 0.3, when, 40);
+    else if (song.d[i] === 's') noise(0.08, 0.1, when);
+    else if (song.d[i] === 'h') noise(0.02, 0.035, when);
+  }
+
+  // 짧은 효과 음악(웨이브 클리어 · 승리 · 패배)을 한 번 연주한다
+  function jingle(name) {
+    const song = SONGS[name];
+    for (let i = 0; i < song.m.length; i++) playStep(song, i, i * song.sp);
+  }
 
   // 매 프레임 호출: 지금 화면에 맞는 곡을 고르고, 조금 앞의 음까지 미리 예약한다
   function tickBgm() {
@@ -1487,15 +1534,8 @@
     }
     const song = SONGS[name];
     if (!song) return;
-    const pitch = ch => 2 ** ((ch.charCodeAt(0) - 97 + (song.tr || 0)) / 12);
     while (bgmNext < now + 0.2) {
-      const i = bgmStep % song.m.length;
-      const when = bgmNext - now;
-      if (song.m[i] !== '-') tone(220 * pitch(song.m[i]), song.sp * 0.9, 'square', 0.045, when);
-      if (song.b[i] !== '-') tone(55 * pitch(song.b[i]), song.sp * 0.95, 'triangle', 0.16, when);
-      if (song.d[i] === 'k') tone(130, 0.1, 'sine', 0.3, when, 40);
-      else if (song.d[i] === 's') noise(0.08, 0.1, when);
-      else if (song.d[i] === 'h') noise(0.02, 0.035, when);
+      playStep(song, bgmStep % song.m.length, bgmNext - now);
       bgmNext += song.sp;
       bgmStep++;
     }
@@ -2579,7 +2619,8 @@
         if (state.spawnTimer <= 0) {
           const nextKind = state.spawnQueue.shift();
           spawnHero(nextKind);
-          state.spawnTimer = state.spawnGap = state.wave <= 2 ? 2.1 : Math.max(0.8, 1.85 - state.wave * 0.08);
+          // 용사는 한 명씩 흩어져 오지 않고 파티로 바짝 붙어 들어온다 (1~2웨이브만 느슨하게)
+          state.spawnTimer = state.spawnGap = state.wave <= 2 ? 1.2 : 0.55;
         }
       }
 
