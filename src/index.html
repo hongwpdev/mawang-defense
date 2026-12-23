@@ -773,14 +773,14 @@
     slime:    { name: '슬라임',    soil: 1, hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
     skeleton: { name: '해골 병사', soil: 3, hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage', weak: 'healer', color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~5에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받지만, 치유 사제의 성스러운 탄에는 2배로 약합니다.' },
     golem:    { name: '골렘',      soil: 6, hp: 150, atk: 20, speed: 0.6,  atkCd: 1.3,  range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '양분이 가득 찬 흙(6)에서만 탄생. 느리지만 단단하고, 번식하지 않는 대신 해골을 재료로 흡수할수록 공격력이 자랍니다. 보스 용사의 공격을 절반만 받습니다.' },
-    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,   strong: 'healer', color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 3+(마력≥양분)에서 탄생. 직선 시야 원거리 터렛. 뒤에 숨은 치유 사제를 저격해 2배 피해. 매복실에서 치명타 2배.' }
+    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,   strong: 'healer', color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 2 이상이면서 양분 이상인 흙에서 탄생(화염 술사·치유 사제가 쓰러진 자리). 직선 시야 원거리 터렛. 뒤에 숨은 치유 사제를 저격해 2배 피해. 매복실에서 치명타 2배.' }
   };
 
   const HERO_DEFS = {
     novice: { name: '견습 용사', hp: 36,  atk: 5,  speed: 1.02, atkCd: 1.1,  range: 0.8, nutDrop: 2, manaDrop: 1, skill: '기합 베기 · 세 번째 공격마다 2배 피해.', desc: '초반 침입자. 쓰러지며 주변 흙에 양분 +2, 마력 +1을 남겨 던전의 재료가 됩니다.' },
     knight: { name: '방패 기사', hp: 98,  atk: 9,  speed: 0.84, atkCd: 1.15, range: 0.8, nutDrop: 2, manaDrop: 1, projRes: 0.35, skill: '방패 올리기 · 8초마다 2.5초간 받는 피해 60% 감소.', desc: '투사체 피해 35% 감소. 슬라임에게 갑옷이 녹아 2배 피해를 받습니다. 처치 시 양분 +2, 마력 +1 환원.' },
-    mage:   { name: '화염 술사', hp: 58,  atk: 11, speed: 0.96, atkCd: 1.25, range: 2.3, nutDrop: 1, manaDrop: 2, skill: '화염 폭발 · 6초마다 주변까지 터지는 큰 화염구를 던집니다.', desc: '원거리 화염 공격. 슬라임에게 2배, 해골 병사에게는 절반 피해. 처치 시 마력 +2 환원.' },
-    healer: { name: '치유 사제', hp: 46,  atk: 6,  speed: 0.92, atkCd: 1.4,  range: 2.2, nutDrop: 1, manaDrop: 2, skill: '치유의 빛 · 3.5초마다 가장 많이 다친 아군의 체력을 22% 회복시킵니다.', desc: '뒤에서 아군을 치료하는 사제. 성스러운 탄은 해골 병사에게 2배 피해. 마법 눈알에게 저격당하면 2배 피해를 받습니다. 처치 시 마력 +2 환원.' },
+    mage:   { name: '화염 술사', hp: 58,  atk: 11, speed: 0.96, atkCd: 1.25, range: 2.3, nutDrop: 1, manaDrop: 3, skill: '화염 폭발 · 6초마다 주변까지 터지는 큰 화염구를 던집니다.', desc: '원거리 화염 공격. 슬라임에게 2배, 해골 병사에게는 절반 피해. 처치 시 주변 흙 마력 +3.' },
+    healer: { name: '치유 사제', hp: 46,  atk: 6,  speed: 0.92, atkCd: 1.4,  range: 2.2, nutDrop: 1, manaDrop: 3, skill: '치유의 빛 · 3.5초마다 가장 많이 다친 아군의 체력을 22% 회복시킵니다.', desc: '뒤에서 아군을 치료하는 사제. 성스러운 탄은 해골 병사에게 2배 피해. 마법 눈알에게 저격당하면 2배 피해를 받습니다. 처치 시 주변 흙 마력 +3.' },
     boss:   { name: '보스 용사', hp: 220, atk: 15, speed: 0.78, atkCd: 1.1,  range: 1.0, nutDrop: 3, manaDrop: 3, aoe: true, skill: '성검 강림 · 9초마다 넓은 범위에 2배 피해.', desc: '5·10웨이브에 등장하는 광역 공격 강적. 골렘에게는 절반 피해. 처치 시 마왕 체력 +1 회복.' }
   };
 
@@ -844,11 +844,11 @@
       startPick: 12,
       wavePick: 6,
       maxCoreHp: 5,
-      hpMult: 1.0,
+      hpMult: 1.04,
       atkMult: 1.0,
       speedMult: 0.96,
-      hpGrow: 0.18,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.12,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.25,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.16,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       // 난이도별 규칙: heal 2=웨이브마다 / 1=보스 웨이브만 / 0=없음, forecast 2=구성+추천 진형 / 1=구성 / 0=인원수만
       heal: 2,
@@ -867,11 +867,11 @@
       startPick: 10,
       wavePick: 5,
       maxCoreHp: 5,
-      hpMult: 1.0,
-      atkMult: 1.0,
+      hpMult: 1.1,
+      atkMult: 1.05,
       speedMult: 1.0,
-      hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.15,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.26,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       heal: 1,
       forecast: 1,
@@ -1075,8 +1075,9 @@
 
   function updateRecord() {
     let changed = false;
-    if (state.wave > saveData.bestWave) {
-      saveData.bestWave = state.wave;
+    const wave = state.endless ? state.wave : Math.min(10, state.wave); // 10웨이브를 깨면 11이 아니라 10으로 기록
+    if (wave > saveData.bestWave) {
+      saveData.bestWave = wave;
       changed = true;
     }
     if (state.score > saveData.bestScore) {
@@ -1241,7 +1242,7 @@
 
   // 흙의 양분/마력으로 예상 스폰 몬스터 결정
   function getPredictedSpawn(cell) {
-    if (cell.mana >= 3 && cell.mana >= cell.nutrient) return 'eye';
+    if (cell.mana >= 2 && cell.mana >= cell.nutrient) return 'eye';
     if (cell.nutrient >= MONSTER_DEFS.golem.soil) return 'golem';
     if (cell.nutrient >= MONSTER_DEFS.skeleton.soil) return 'skeleton';
     if (cell.nutrient >= MONSTER_DEFS.slime.soil) return 'slime';
@@ -2900,7 +2901,7 @@
     const diff = DIFF_DEFS[state.difficulty];
     uiDiff.textContent = diff.label;
     uiDiff.className = `b-diff ${diff.id}`;
-    uiWave.textContent = state.endless ? `${state.wave}∞` : `${state.wave}/10`;
+    uiWave.textContent = state.endless ? `${state.wave}∞` : `${Math.min(10, state.wave)}/10`;
     uiMaze.textContent = state.mazeLength;
     uiScore.textContent = state.score;
     uiPick.textContent = state.pickaxes;
