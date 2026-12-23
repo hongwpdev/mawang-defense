@@ -413,7 +413,7 @@
     <div id="tab-rules" class="card-list">
       <div class="card">
         <strong style="color:#a18aff">1. 인접 굴착 & 마왕 자동 배치</strong>
-        이미 뚫린 통로의 상하좌우만 굴착할 수 있습니다. 입구에서 가장 먼 길 끝으로 마왕이 자동 이동하며, 상 난이도는 입구가 2곳입니다. 새 게임마다 입구와 초기 동굴이 바뀝니다.
+        이미 뚫린 통로의 상하좌우만 굴착할 수 있습니다. 입구에서 가장 먼 길 끝으로 마왕이 자동 이동하며, <strong>붉은 선</strong>이 용사가 지나올 길입니다. 상 난이도는 입구가 2곳입니다. 새 게임마다 입구와 초기 동굴이 바뀝니다.
       </div>
       <div class="card">
         <strong style="color:#4ade80">2. 파낸 '모양' 시너지 (2가지)</strong>
@@ -3055,11 +3055,23 @@
       }
     }
 
-    // 2) 입구 → 마왕 예상 경로 (점선 발자국)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    // 2) 용사가 지나올 길: 입구 → 마왕을 잇는 붉은 선. 준비 중에는 진하게 그리고,
+    //    노란 점이 입구에서 마왕 쪽으로 흘러가 어느 쪽에서 오는지 보여 준다
+    const prep = state.phase === 'prep';
+    ctx.lineWidth = u;
+    ctx.strokeStyle = prep ? 'rgba(255, 80, 80, 0.6)' : 'rgba(255, 80, 80, 0.22)';
     for (const path of state.corePaths) {
-      for (let i = 1; i < path.length - 1; i++) {
-        ctx.fillRect((path[i].x + 0.5) * ts - u / 2, (path[i].y + 0.5) * ts - u / 2, u, u);
+      ctx.beginPath();
+      path.forEach((c, i) => ctx[i ? 'lineTo' : 'moveTo']((c.x + 0.5) * ts, (c.y + 0.5) * ts));
+      ctx.stroke();
+      if (prep) {
+        ctx.fillStyle = '#ffd000';
+        for (let d = state.time * 2.5 % 3; d < path.length - 1; d += 3) {
+          const i = Math.floor(d);
+          const a = path[i];
+          const b = path[i + 1];
+          ctx.fillRect((a.x + (b.x - a.x) * (d - i) + 0.5) * ts - u, (a.y + (b.y - a.y) * (d - i) + 0.5) * ts - u, 2 * u, 2 * u);
+        }
       }
     }
 
@@ -3514,7 +3526,7 @@
   const TUT = [
     '',
     '① 밝게 표시된 흙을 눌러 굴을 파세요. 초록 점(양분)이 있는 흙에서 몬스터가 태어납니다.',
-    '② 좋아요! 곡괭이가 남았으면 더 파고, 아래 [웨이브 1 시작]을 누르세요.',
+    '② 좋아요! 붉은 선이 용사가 올 길입니다. 길목에 몬스터를 낳고 [웨이브 1 시작]을 누르세요.',
     '③ 몬스터는 알아서 싸웁니다. 용사가 마왕에게 닿으면 ♥가 줄고, 다 닳으면 패배입니다.',
     '④ 용사가 쓰러진 자리 주변 흙이 기름져졌습니다. 흙을 누르면 무엇이 태어날지 미리 보입니다.',
     '⑤ 같은 몬스터를 모으면 진형 보너스가 켜집니다. 위쪽 진형 이름을 누르면 조건이 보입니다.',
