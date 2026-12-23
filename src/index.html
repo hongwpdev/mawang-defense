@@ -400,7 +400,7 @@
       <div class="card">
         <strong style="color:#c084fc">5. 10웨이브 완주 & 3택 변이 카드</strong>
         쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요.<br>
-        매 웨이브 클리어 시 <strong>곡괭이</strong>(하 +4, 중·상 +3)와 함께 <strong>변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
+        매 웨이브 클리어 시 <strong>곡괭이</strong>(하 +4, 중·상 +3)를 받고, <strong>2웨이브마다 변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
       </div>
     </div>
     <div id="tab-perks" class="card-list" style="display:none;"></div>
@@ -918,11 +918,11 @@
       startPick: 9,
       wavePick: 4,
       maxCoreHp: 5,
-      hpMult: 1.28,
-      atkMult: 1.14,
+      hpMult: 1.1,
+      atkMult: 1.0,
       speedMult: 0.96,
-      hpGrow: 0.3,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.19,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.14,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       // 난이도별 규칙: heal 2=웨이브마다 / 1=보스 웨이브만 / 0=없음, forecast 2=구성+추천 진형 / 1=구성 / 0=인원수만
       heal: 2,
@@ -941,11 +941,11 @@
       startPick: 8,
       wavePick: 3,
       maxCoreHp: 5,
-      hpMult: 1.18,
-      atkMult: 1.08,
+      hpMult: 1.0,
+      atkMult: 1.0,
       speedMult: 1.0,
-      hpGrow: 0.27,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.2,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.14,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       heal: 1,
       forecast: 1,
@@ -963,11 +963,11 @@
       startPick: 7,
       wavePick: 3,
       maxCoreHp: 4,
-      hpMult: 1.14,
-      atkMult: 1.1,
+      hpMult: 1.0,
+      atkMult: 1.0,
       speedMult: 1.08,
-      hpGrow: 0.24,   // 웨이브마다 용사 체력이 늘어나는 폭
-      atkGrow: 0.16,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      hpGrow: 0.19,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.13,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
       heal: 0,
       forecast: 0,
@@ -2661,9 +2661,16 @@
           showResult(true, wasCleared);
           sfx('win');
           updateHud();
-        } else {
+        } else if (clearedWave % 2 === 0) {
+          // 변이 카드는 2웨이브마다 한 번 (2 · 4 · 6 · 8웨이브 클리어 후)
           sfx('clear');
           openPerkModal(clearedWave, pickGain, healTxt);
+        } else {
+          sfx('clear');
+          state.phase = 'prep';
+          updateForecast();
+          uiInfo.textContent = state.pendingBonusMsg + ' · 변이 카드는 다음 웨이브 클리어 후';
+          updateHud();
         }
       }
     }

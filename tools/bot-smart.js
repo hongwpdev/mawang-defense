@@ -41,6 +41,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,e
         prep(strat); comp = counts(); forms = Object.keys(S.form).filter(k => S.form[k]).length;
         T.startWave();
         for (let t = 0; S.phase === 'wave' && t < 60 * 900; t++) T.update(1 / 60);
+        if (S.phase === 'prep') continue; // 카드는 2웨이브마다
         if (S.phase !== 'perk') break;
         const pool = T.PERK_DEFS.slice().sort(() => Math.random() - 0.5).slice(0, T.DIFF_DEFS[DIFF].perkChoices);
         const pref = PERKPREF[strat];

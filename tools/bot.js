@@ -44,8 +44,8 @@ const DIFFS = (process.argv[4] || 'easy,normal,hard').split(',');
         pops.push(S.monsters.length);
         T.startWave();
         for (let t = 0; S.phase === 'wave' && t < 60 * 900; t++) T.update(1 / 60);
-        if (S.phase !== 'perk') break;
-        T.selectPerk(T.PERK_DEFS[Math.floor(Math.random() * T.PERK_DEFS.length)]);
+        if (S.phase === 'perk') T.selectPerk(T.PERK_DEFS[Math.floor(Math.random() * T.PERK_DEFS.length)]); // 카드는 2웨이브마다
+        else if (S.phase !== 'prep') break;
         hide();
       }
       hide();
