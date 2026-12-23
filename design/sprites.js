@@ -466,3 +466,6 @@ for (const k in ref) {
   module.exports[k] = ref[k];
 }
 delete module.exports.core; // 마왕은 king1~king6으로 대체
+
+// 타일 · 지형물 · 변이 카드 아이콘도 32x32로 덮어쓴다. 다시 만들려면: python3 tools/make-tiles.py
+Object.assign(module.exports, require('./tile-sprites.json'));
