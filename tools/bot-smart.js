@@ -1,7 +1,13 @@
-// 방침별(greedy · eye · balanced · golem) 자동 플레이 승률과 이긴 판의 몬스터 구성을 잰다.
+// 방침별 자동 플레이 승률과 이긴 판의 몬스터 구성을 잰다.
+//   greedy   양분·마력이 높은 흙부터            camp  입구 가까운 흙부터 (입구 농성)
+//   long     마왕 옆을 파서 길을 길게            deep  깊은 층(기름지고 마력 많은 흙)부터
+//   eye      마법 눈알이 나올 흙 우선            golem 골렘 > 해골이 나올 흙 우선
+//   nest     2x2 방(번식 둥지)을 완성하는 흙 우선   ambush 막다른 칸(매복실)에 몬스터, 특히 눈알을 낳기
+//   swamp    점액 늪을 파서 길에 넣기
+//   balanced 진형 조건(슬라임 6 · 해골 4 · 골렘 2 · 눈알 3)에 모자란 종류 우선
 // 사용법: node tools/bot-smart.js [판수] [방침 목록] [난이도] ['{"easy":{"hpMult":1.2}}' 수치 덮어쓰기]
 const { chromium } = require('playwright');
-const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,eye,balanced,golem').split(','); const DIFF = process.argv[4] || 'hard'; const OVER = JSON.parse(process.argv[5] || '{}');
+const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,camp,long,deep,eye,golem,balanced').split(','); const DIFF = process.argv[4] || 'hard'; const OVER = JSON.parse(process.argv[5] || '{}');
 (async () => {
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto('file://' + require('path').join(__dirname, '..', 'test.html') + ''); await page.waitForTimeout(300);
@@ -11,7 +17,10 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,e
     const hide = () => document.querySelectorAll('.show').forEach(e => e.classList.remove('show'));
     const NEED = { slime: 6, skeleton: 4, golem: 2, eye: 3 };
     const PERKPREF = {
-      greedy: null,
+      greedy: null, camp: null, long: null, deep: null,
+      nest: ['fertile_nest', 'harvest', 'gluttony', 'golden_pick', 'toxic_spore', 'sticky_swamp', 'mana_surge', 'ambush_master'],
+      ambush: ['ambush_master', 'mana_surge', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'sticky_swamp', 'toxic_spore'],
+      swamp: ['sticky_swamp', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'toxic_spore', 'mana_surge', 'ambush_master'],
       eye: ['mana_surge', 'ambush_master', 'harvest', 'golden_pick', 'fertile_nest', 'sticky_swamp', 'toxic_spore', 'gluttony'],
       balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'ambush_master'],
       golem: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
@@ -25,6 +34,28 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,e
           if (c.type !== 1 || !T.isDiggable(x, y)) continue;
           const pred = T.getPredictedSpawn(c);
           let sc = c.nutrient * 2 + c.mana + (c.landmark === 'ore' ? 20 : 0) + (c.landmark === 'swamp' ? 1 : 0) + Math.random() * 0.5;
+          if (strat === 'camp') sc += 10 - 2 * Math.min(...S.entrances.map(g => Math.abs(g.x - x) + Math.abs(g.y - y)));
+          if (strat === 'long' && Math.abs(S.core.x - x) + Math.abs(S.core.y - y) === 1) sc += 10;
+          if (strat === 'deep') sc += y * 1.2;
+          const open = (ax, ay) => { const g = S.grid[ay] && S.grid[ay][ax]; return !!g && (g.type === 0 || g.type === 2); };
+          const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(d => open(x + d[0], y + d[1]));
+          if (strat === 'nest') {
+            // 이 칸을 파면 2x2 방이 완성되는가 (나머지 3칸이 이미 뚫려 있는 블록이 있는가)
+            for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+              const k = open(x + sx, y) + open(x, y + sy) + open(x + sx, y + sy);
+              sc += k === 3 ? 9 : k === 2 ? 3 : 0;
+            }
+          }
+          if (strat === 'ambush') {
+            if (nb.length === 1 && pred) sc += pred === 'eye' ? 14 : 7;           // 막다른 칸에서 태어난다
+            if (nb.some(d => (S.grid[y + d[1]][x + d[0]].shape === 'ambush'))) sc -= 9; // 이미 만든 매복실은 깨지 않는다
+          }
+          if (strat === 'swamp') {
+            if (c.landmark === 'swamp') sc += 12;
+            let near = 9;
+            for (let yy = 0; yy < S.grid.length; yy++) for (let xx = 0; xx < S.grid[0].length; xx++) if (S.grid[yy][xx].landmark === 'swamp' && S.grid[yy][xx].type === 1) near = Math.min(near, Math.abs(xx - x) + Math.abs(yy - y));
+            sc += Math.max(0, 6 - 2 * near);
+          }
           if (strat === 'eye' && pred === 'eye') sc += 12;
           if (strat === 'golem' && pred === 'golem') sc += 12;
           if (strat === 'golem' && pred === 'skeleton') sc += 4;
@@ -46,20 +77,20 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,e
         const pool = T.PERK_DEFS.slice().sort(() => Math.random() - 0.5).slice(0, T.DIFF_DEFS[DIFF].perkChoices);
         const pref = PERKPREF[strat];
         if (pref) pool.sort((a, b) => pref.indexOf(a.id) - pref.indexOf(b.id));
-        T.selectPerk(pool[0]); hide();
+        T.selectPerk(pool[0], (r => r < 0.02 ? 3 : r < 0.12 ? 2 : 1)(Math.random())); /* 카드 등급도 게임과 같은 확률로 */ hide();
       }
       hide();
-      return { win: S.phase === 'victory', wave: S.wave, king, comp, forms };
+      return { win: S.phase === 'victory', wave: S.wave, king, comp, forms, len: S.mazeLength };
     }
     const out = {}; const byKing = {};
     for (const st of STR) {
-      let wins = 0; const wc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }, lc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }; let losses = 0, wf = 0, lf = 0;
+      let wins = 0; const wc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }, lc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }; let losses = 0, wf = 0, lf = 0, lw = 0, len = 0;
       for (let i = 0; i < N; i++) {
         const r = run(st); const bk = byKing[r.king] = byKing[r.king] || [0, 0]; bk[1]++;
-        if (r.win) { wins++; bk[0]++; wf += r.forms; for (const k in wc) wc[k] += r.comp[k]; } else { losses++; lf += r.forms; for (const k in lc) lc[k] += r.comp[k]; }
+        if (r.win) { wins++; bk[0]++; wf += r.forms; for (const k in wc) wc[k] += r.comp[k]; } len += r.len; if (!r.win) lw += r.wave; if (r.win) {} else { losses++; lf += r.forms; for (const k in lc) lc[k] += r.comp[k]; }
       }
       const avg = (o, n) => n ? Object.keys(o).map(k => k[0] + k[1] + ':' + (o[k] / n).toFixed(1)).join(' ') : '-';
-      out[st] = `win ${wins}/${N} | 승리 조합 ${avg(wc, wins)} 진형 ${wins ? (wf / wins).toFixed(1) : '-'} | 패배 조합 ${avg(lc, losses)} 진형 ${losses ? (lf / losses).toFixed(1) : '-'}`;
+      out[st] = `win ${wins}/${N} 패배 시 평균 W${losses ? (lw / losses).toFixed(1) : '-'} 길 ${(len / N).toFixed(0)} | 승리 조합 ${avg(wc, wins)} 진형 ${wins ? (wf / wins).toFixed(1) : '-'} | 패배 조합 ${avg(lc, losses)} 진형 ${losses ? (lf / losses).toFixed(1) : '-'}`;
     }
     out.byKing = JSON.stringify(byKing);
     return out;

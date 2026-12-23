@@ -34,7 +34,7 @@ const waves = Number(process.argv[4] || 3);
       prep();
       T.startWave();
       for (let t = 0; S.phase === 'wave' && t < 60 * 600; t++) T.update(1 / 60);
-      if (S.phase === 'perk') T.selectPerk(T.PERK_DEFS[w % T.PERK_DEFS.length]);
+      if (S.phase === 'perk') T.selectPerk(T.PERK_DEFS[w % T.PERK_DEFS.length], (r => r < 0.02 ? 3 : r < 0.12 ? 2 : 1)(Math.random())); /* 카드 등급도 게임과 같은 확률로 */
       else if (S.phase !== 'prep') break;
       document.querySelectorAll('.modal-bg.show').forEach(e => e.classList.remove('show'));
     }
