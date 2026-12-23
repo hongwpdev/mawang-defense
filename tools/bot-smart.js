@@ -6,12 +6,13 @@
 //   swamp    점액 늪을 파서 길에 넣기
 //   balanced 진형 조건(슬라임 6 · 해골 4 · 골렘 2 · 눈알 3)에 모자란 종류 우선
 // 사용법: node tools/bot-smart.js [판수] [방침 목록] [난이도] ['{"easy":{"hpMult":1.2}}' 수치 덮어쓰기]
+// 환경 변수: KING=0~5 마왕 고정, TEST_HTML=다른 빌드 경로
 const { chromium } = require('playwright');
 const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,camp,long,deep,eye,golem,balanced').split(','); const DIFF = process.argv[4] || 'hard'; const OVER = JSON.parse(process.argv[5] || '{}');
 (async () => {
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto('file://' + (process.env.TEST_HTML || require('path').join(__dirname, '..', 'test.html'))); await page.waitForTimeout(300);
-  const res = await page.evaluate(([N, STR, DIFF, OVER]) => {
+  const res = await page.evaluate(([N, STR, DIFF, OVER, KING]) => {
     const T = window.__t, S = T.state;
     for (const d in OVER) Object.assign(T.DIFF_DEFS[d], OVER[d]);
     const hide = () => document.querySelectorAll('.show').forEach(e => e.classList.remove('show'));
@@ -69,7 +70,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
       }
     }
     function run(strat) {
-      T.initGame(DIFF); const king = S.king; let comp = null, forms = null;
+      T.initGame(DIFF); if (KING >= 0) S.king = KING; const king = S.king; // KING: 마왕 고정 (철갑 마왕의 체력 +2는 반영되지 않는다) let comp = null, forms = null;
       for (let w = 0; w < 10; w++) {
         prep(strat); comp = counts(); forms = Object.keys(S.form).filter(k => S.form[k]).length;
         T.startWave();
@@ -96,7 +97,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
     }
     out.byKing = JSON.stringify(byKing);
     return out;
-  }, [N, STR, DIFF, OVER]);
+  }, [N, STR, DIFF, OVER, process.env.KING === undefined ? -1 : +process.env.KING]);
   for (const k in res) console.log(DIFF, k.padEnd(10), res[k]);
   await browser.close();
 })();

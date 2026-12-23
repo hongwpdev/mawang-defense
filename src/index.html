@@ -863,7 +863,7 @@
     { name: '꼬마 마왕', desc: '웨이브 클리어마다 곡괭이 +2' },
     { name: '암흑 술사', desc: '마법 눈알 공격력 +40%' },
     { name: '마수왕',    desc: '포효가 5초마다 · 더 넓게(3.2칸)' },
-    { name: '타락 군주', desc: '해골 병사가 두 번 되살아남' },
+    { name: '타락 군주', desc: '해골 병사가 한 번 더 되살아남 (체력 30%)' },
     { name: '공허 군주', desc: '몬스터 상한 +6' }
   ];
   const GOLEM_MAX = 3; // 던전에 동시에 둘 수 있는 골렘 수
@@ -1621,7 +1621,8 @@
 
   function reviveSkeleton(m) {
     m.down = 0;
-    m.hp = Math.round(m.maxHp * (state.form.skeleton ? 1 : 0.5));
+    // 타락 군주의 두 번째 부활은 진형과 상관없이 체력 30%로만 일어난다
+    m.hp = Math.round(m.maxHp * (m.revived > 1 ? 0.3 : state.form.skeleton ? 1 : 0.5));
     addFx('ring', m.x, m.y, '#e8e0c8', { r: 0.7 });
     addPopup(m.x, m.y - 0.4, '되살아남!', '#e8e0c8');
     sfx('born');
@@ -2332,7 +2333,7 @@
         if (preyTarget) {
           if (preyDist <= 0.65) {
             preyTarget.hp = 0;
-            preyTarget.revived = true;
+            preyTarget.revived = 9; // 먹힌 해골은 어떤 마왕 아래서도 되살아나지 않는다
             m.hunger = 100;
             const healPct = Math.min(1, 0.25 + 0.5 * gluttonyLv);
             m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * healPct));
