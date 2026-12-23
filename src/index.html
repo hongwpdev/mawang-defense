@@ -1,0 +1,2963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>마왕, 절대 지켜!</title>
+<style>
+  :root {
+    --bg: #0f0e15;
+    --panel: #181622;
+    --panel-2: #221f30;
+    --border: #2e2a40;
+    --text: #f1eff7;
+    --muted: #9892b0;
+    --accent: #7c5cff;
+    --green: #4ade80;
+    --purple: #c084fc;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 7px;
+  }
+
+  /* 게임 타이틀 헤더 */
+  .app-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .app-title h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #f87171, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .app-title span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* 상단 통합 HUD */
+  .hud {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    background: var(--panel-2);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .b-wave { color: var(--cyan); }
+  .b-diff { font-weight: 800; }
+  .b-diff.easy { color: var(--green); }
+  .b-diff.normal { color: var(--amber); }
+  .b-diff.hard { color: var(--red); }
+  .b-maze { color: var(--muted); font-weight: 600; }
+  .b-hp { color: var(--red); letter-spacing: 1px; }
+  .b-pick { color: var(--amber); }
+
+  .eco-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .eco-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .eco-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 통합 안내 / 예고 바 */
+  .info-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #d8d4e8;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+
+  /* 캔버스 영역 */
+  .canvas-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #12101a;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  /* 하단 컨트롤 */
+  .controls {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  button {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--panel-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.95); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #7c5cff, #5a3cd4);
+    border-color: #a18aff;
+    box-shadow: 0 3px 10px rgba(124, 92, 255, 0.35);
+  }
+
+  .btn-primary.fighting {
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    border-color: #fb7185;
+  }
+
+  .btn-speed.fast {
+    background: #0284c7;
+    border-color: #7dd3fc;
+    color: #f0f9ff;
+  }
+
+  .btn-danger {
+    background: #dc2626;
+    border-color: #f87171;
+  }
+
+  /* 커스텀 모달 */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 5, 14, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    z-index: 100;
+  }
+
+  .modal-bg.show { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal h2 {
+    margin: 0 0 8px 0;
+    font-size: 17px;
+  }
+
+  .modal p {
+    margin: 0 0 10px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 7px;
+    font-size: 12px;
+    background: var(--panel-2);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: #a18aff;
+  }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .card strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  .card.locked {
+    opacity: 0.55;
+  }
+
+  .perk-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .perk-card:hover {
+    border-color: var(--accent);
+    background: #29253b;
+  }
+
+  .perk-card:active {
+    transform: scale(0.98);
+  }
+
+  .perk-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .perk-title {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .perk-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+  }
+
+  .perk-desc {
+    font-size: 12px;
+    color: #d8d4e8;
+    line-height: 1.45;
+  }
+
+  .diff-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .diff-card:hover:not(.locked) {
+    border-color: var(--accent);
+    background: #29253b;
+  }
+
+  .diff-card:active:not(.locked) {
+    transform: scale(0.98);
+  }
+
+  .diff-card.current {
+    border-color: var(--accent);
+  }
+
+  .diff-card.locked {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .unlock-banner {
+    background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #86efac;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-align: center;
+    display: none;
+  }
+
+  .unlock-banner.show {
+    display: block;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 10px;
+  }
+
+  /* 메인 타이틀 화면 (고전 8비트 아케이드 스타일) */
+  #main-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    background: #000;
+    color: #fff;
+    font: 700 14px/1.4 "Courier New", Courier, monospace;
+  }
+  #main-screen.show { display: flex; }
+  #main-screen::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.3) 2px 4px);
+  }
+  .main-box {
+    width: 100%;
+    max-width: 360px;
+    min-height: 100%;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .t-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: auto;
+    color: #ff3b3b;
+    letter-spacing: 1px;
+  }
+  .t-top b { display: block; color: #fff; }
+  #title-cv { width: 320px; max-width: 100%; image-rendering: pixelated; }
+  .t-sub { color: #3fd0ff; font-size: 12px; letter-spacing: 4px; }
+  #main-diff-list { width: 230px; max-width: 100%; text-align: left; }
+  .mi { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 17px; cursor: pointer; }
+  .mi i { font-style: normal; visibility: hidden; }
+  .mi em { margin-left: auto; font-style: normal; font-size: 11px; color: #3fd0ff; }
+  .mi.sel { color: #ffd000; }
+  .mi.sel i { visibility: visible; animation: blink 0.6s steps(1) infinite; }
+  .mi.locked { color: #555; }
+  #main-desc { margin: 0; min-height: 3.2em; font-size: 12px; font-weight: 400; color: #aaa; }
+  #main-screen button { border-radius: 0; background: #000; transition: none; }
+  #btn-main-start {
+    border: 3px solid #fff;
+    box-shadow: 4px 4px 0 #a00018;
+    padding: 12px 26px;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #ffd000;
+  }
+  #btn-main-start span { animation: blink 1s steps(1) infinite; }
+  #btn-main-codex { border: 0; padding: 6px; font-size: 13px; text-decoration: underline; }
+  .t-foot { margin-top: auto; font-size: 11px; letter-spacing: 1px; color: #666; }
+  @keyframes blink { 65% { opacity: 0; } }
+</style>
+</head>
+<body>
+<!-- 메인 타이틀 화면 -->
+<div id="main-screen" class="show">
+  <div class="main-box">
+    <div class="t-top">
+      <span>BEST WAVE<b id="t-wave">01</b></span>
+      <span>HI-SCORE<b id="t-score">000000</b></span>
+    </div>
+    <canvas id="title-cv" width="160" height="112"></canvas>
+    <div class="t-sub">던전 생태계 디펜스</div>
+    <div id="main-diff-list"></div>
+    <p id="main-desc"></p>
+    <button id="btn-main-start"><span>PRESS START</span></button>
+    <button id="btn-main-codex">도감 / 규칙</button>
+    <div class="t-foot" id="t-foot">© 2026 MAWANG DEFENSE</div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- 게임 타이틀 -->
+  <div class="app-title">
+    <h1>마왕, 절대 지켜!</h1>
+    <span>던전 생태계 디펜스</span>
+  </div>
+
+  <!-- 상단 통합 HUD -->
+  <div class="hud">
+    <div class="hud-row">
+      <div class="badge-group">
+        <span class="badge b-diff easy" id="ui-diff">하</span>
+        <span class="badge b-wave">W<span id="ui-wave">1/10</span></span>
+        <span class="badge b-maze">미로 <span id="ui-maze">3</span></span>
+        <span class="badge">점수 <span id="ui-score">0</span></span>
+      </div>
+      <div class="badge-group">
+        <span class="badge b-hp" id="ui-hp">♥♥♥♥♥</span>
+        <span class="badge b-pick">⛏ <span id="ui-pick">10</span></span>
+      </div>
+    </div>
+    <div class="eco-bar">
+      <div class="eco-pills">
+        <span class="eco-pill"><span class="dot" style="background:#4ade80"></span><span id="c-slime">0</span></span>
+        <span class="eco-pill"><span class="dot" style="background:#e8e0c8"></span><span id="c-skeleton">0</span></span>
+        <span class="eco-pill"><span class="dot" style="background:#fb923c"></span><span id="c-golem">0</span></span>
+        <span class="eco-pill"><span class="dot" style="background:#c084fc"></span><span id="c-eye">0</span></span>
+      </div>
+      <div class="badge-group">
+        <span id="ui-perk-count" style="color:#c084fc;font-weight:700;">특성 0</span>
+        <span>·</span>
+        <span id="ui-status-tag">준비 중</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 통합 예고 / 타일 정보 바 -->
+  <div class="info-bar" id="ui-info">밝은 흙을 탭해 굴착하세요.</div>
+
+  <!-- 게임 캔버스 -->
+  <div class="canvas-wrap" id="canvas-wrap">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- 하단 컨트롤 바 -->
+  <div class="controls">
+    <button id="btn-wave" class="btn-primary">웨이브 1 시작</button>
+    <button id="btn-speed" class="btn-speed">1x 배속</button>
+    <button id="btn-codex">도감/규칙</button>
+    <button id="btn-reset">새 게임</button>
+  </div>
+</div>
+
+<!-- 도감 & 규칙 모달 -->
+<div class="modal-bg" id="modal-codex">
+  <div class="modal">
+    <h2>마왕, 절대 지켜! · 도감 & 규칙</h2>
+    <p id="codex-stats">최고 웨이브: 1 | 최고 점수: 0</p>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-rules">핵심 규칙</button>
+      <button class="tab-btn" id="tab-btn-perks">보유 특성</button>
+      <button class="tab-btn" id="tab-btn-codex">발견 도감</button>
+    </div>
+    <div id="tab-rules" class="card-list">
+      <div class="card">
+        <strong style="color:#a18aff">1. 인접 굴착 & 마왕 자동 배치</strong>
+        이미 뚫린 통로의 상하좌우만 굴착할 수 있습니다. 입구에서 가장 먼 길 끝으로 마왕이 자동 이동하며, 새 게임마다 입구와 초기 동굴이 바뀝니다.
+      </div>
+      <div class="card">
+        <strong style="color:#4ade80">2. 파낸 '모양' 시너지 (2가지)</strong>
+        • <strong>번식 둥지 (2×2+ 넓은 방 · 초록)</strong>: 몬스터 체력 회복 + 번식 2배 + 슬라임 확산 1.5배<br>
+        • <strong>매복실 (3면이 막힌 1칸 포켓 · 노랑)</strong>: 지나가는 용사에게 <strong>치명타 2배</strong>
+      </div>
+      <div class="card">
+        <strong style="color:#fbbf24">3. 핵심 지형물 (3가지)</strong>
+        • <strong>암반</strong>: 파괴 불가 · 시야 차단 장애물 (미로 설계 기준점)<br>
+        • <strong>점액 늪 (≈)</strong>: 용사 이동속도 -45%<br>
+        • <strong>곡괭이 광맥 (◆)</strong>: 굴착 시 곡괭이 +3 획득
+      </div>
+      <div class="card">
+        <strong style="color:#c084fc">4. 10웨이브 완주 & 3택 변이 카드</strong>
+        쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요.<br>
+        매 웨이브 클리어 시 <strong>곡괭이 +5</strong>와 함께 <strong>3택 변이 카드</strong>를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
+      </div>
+    </div>
+    <div id="tab-perks" class="card-list" style="display:none;"></div>
+    <div id="tab-codex" class="card-list" style="display:none;"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btn-codex-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3택 변이 카드 모달 -->
+<div class="modal-bg" id="modal-perk">
+  <div class="modal">
+    <h2 style="color:#c084fc">던전 변이 선택</h2>
+    <p id="perk-subtitle">웨이브 클리어! 이번 판의 전략을 강화할 특성 1개를 고르세요.</p>
+    <div class="card-list" id="perk-choices"></div>
+  </div>
+</div>
+
+<!-- 10웨이브 승리 모달 -->
+<div class="modal-bg" id="modal-victory">
+  <div class="modal">
+    <h2 style="color:#4ade80">마왕을 끝까지 지켜냈습니다!</h2>
+    <div class="unlock-banner" id="victory-unlock"></div>
+    <p id="victory-desc"></p>
+    <div class="modal-actions">
+      <button id="btn-victory-next" class="btn-primary" style="display:none;">다음 난이도</button>
+      <button id="btn-victory-endless">무한 모드</button>
+      <button id="btn-victory-new">난이도 선택</button>
+    </div>
+  </div>
+</div>
+
+<!-- 새 게임 / 난이도 선택 모달 -->
+<div class="modal-bg" id="modal-reset">
+  <div class="modal">
+    <h2>난이도 선택 & 새 게임</h2>
+    <p>플레이할 난이도를 선택하세요. (현재 테스트 모드로 전 난이도가 개방되어 있습니다.)</p>
+    <div class="card-list" id="diff-list"></div>
+    <div class="modal-actions">
+      <button id="btn-reset-main">메인 화면</button>
+      <button id="btn-reset-cancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 게임 오버 모달 -->
+<div class="modal-bg" id="modal-over">
+  <div class="modal">
+    <h2 style="color:#f87171">마왕을 지켜내지 못했습니다!</h2>
+    <p id="over-desc"></p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btn-over-restart">다시 도전</button>
+      <button id="btn-over-main">메인 화면</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * 1. 상수 및 8x8 도트 스프라이트
+   * ========================================================= */
+  const COLS = 11;
+  const ROWS = 13;
+  const TILE_EMPTY = 0;
+  const TILE_DIRT = 1;
+  const TILE_ENTRANCE = 2;
+  const TILE_ROCK = 3; // 파괴 불가 · 시야 차단 암반
+  const MAX_CORE_HP = 5;
+  const MAX_MONSTERS = 38;
+  const SAVE_KEY = 'eco_dungeon_save_v3';
+  const TEST_UNLOCK_ALL = true; // 테스트용: 상/중/하 전 난이도 개방 (정식 배포 시 false로 전환)
+
+  // 16×16 도트 스프라이트: [팔레트(글자 → 색), 16줄]. '.'은 투명, K는 공통 외곽선
+  const K = '#160d1f';
+  const SPRITE_DATA = {
+    core: [{ K, H: '#efe6c8', h: '#a8956a', Y: '#ffc93c', R: '#ff2d55', P: '#7a3fd0', p: '#4a2090', E: '#fff36b', W: '#ffffff', C: '#c2152f', c: '#7a0b1c', G: '#ffc93c' }, [
+      'H..............H',
+      'Hh............hH',
+      'Hh...Y.YY.Y...hH',
+      'KHh..YYYYYY..hHK',
+      '.KHhKYRYYRYKhHK.',
+      '..KHKPPPPPPKHK..',
+      '..KKPPPPPPPPKK..',
+      '.CKPPEKPPKEPPKC.',
+      '.CKPPEEPPEEPPKC.',
+      'CCKPPPPppPPPPKCC',
+      'CCKPWKWWWWKWPKCC',
+      'CcCKPWKKKKWPKCcC',
+      'CcCCKKKGGKKKCCcC',
+      'CcCCcCCGGCCcCCcC',
+      'CcCCcCCCCCCcCCcC',
+      'KKKKKKKKKKKKKKKK'
+    ]],
+    novice: [{ K, B: '#8a5a2b', S: '#ffd2a1', T: '#2f6fe0', t: '#1d48a0', W: '#e8eef7', Y: '#ffc93c', H: '#8a5a2b', L: '#d9d2c0', O: '#6b3f1d', R: '#e03131' }, [
+      '................',
+      '.....KKKKKK.....',
+      '....KBBBBBBK....',
+      '...KBBBBBBBBK...',
+      '...KRRRRRRRRK..K',
+      '...KSKSSSSKSK.KW',
+      '...KSSSSSSSSK.KW',
+      '....KSSSSSSK..KW',
+      '...KKTTTTTTKK.KW',
+      '..KTTTTTTTTTTKKW',
+      '..KSKTTTTTTKSYYY',
+      '..KKKYYYYYYKKKH.',
+      '....KTTttTTK....',
+      '....KLLKKLLK....',
+      '....KOOKKOOK....',
+      '....KKK..KKK....'
+    ]],
+    knight: [{ K, R: '#e03131', A: '#c9d1dc', a: '#8793a3', C: '#2f6fe0', c: '#1d48a0', Y: '#ffc93c' }, [
+      '.......RR.......',
+      '......RRRR......',
+      '.....KKRRKK.....',
+      '....KAAAAAAK....',
+      '....KAAAAAAK....',
+      '....KKKKKKAK....',
+      '....KAaAaAAK....',
+      '.KKKKKAAAAKK....',
+      'KCCCCCKAAAAAK...',
+      'KCYYYCKAaaAAKK..',
+      'KCCYCCKAAAAAAAK.',
+      'KCCYCCKAaaAAKK..',
+      '.KCCCKAAAAAAK...',
+      '..KKKKAAKKAAK...',
+      '....KaaK.KaaK...',
+      '....KKKK.KKKK...'
+    ]],
+    mage: [{ K, O: '#f2701d', o: '#b84a0c', S: '#ffd2a1', R: '#8e2bd6', r: '#5e1a96', Y: '#ffe14a', F: '#ff5a1f', B: '#8a5a2b' }, [
+      '.......K.....F..',
+      '......KOK...FYF.',
+      '.....KOOK...FYF.',
+      '....KOOOOK...F..',
+      '...KOOoOOOK..B..',
+      '.KKKKKKKKKKK.B..',
+      '.KOOOOOOOOOK.B..',
+      '..KKSSSSSKK..B..',
+      '...KSKSKSK..KBK.',
+      '...KSSSSSK.KSBK.',
+      '..KKRRRRRKKK.B..',
+      '.KRRRRYRRRRK.B..',
+      '.KRRRRRRRRRK.B..',
+      '.KRRRRRRRRRK.B..',
+      '.KrRRRRRRRrK.B..',
+      '.KKKKKKKKKKK.K..'
+    ]],
+    boss: [{ K, W: '#ffffff', w: '#9fd8ff', Y: '#ffc93c', y: '#c98a12', S: '#ffd2a1', R: '#e03131', r: '#9c1b1b', G: '#3fd0ff', B: '#2f6fe0', O: '#6b3f1d', H: '#c98a12' }, [
+      '..W..........W..',
+      '..WW.KKKKKK.WW..',
+      '...WKYYYYYYKW..W',
+      '...KYYYYYYYYK.WW',
+      '...KYSSSSSSYK.Ww',
+      '...KSKSSSSKSK.Ww',
+      '...KSSSSSSSSK.Ww',
+      '.RRRKSSSSSSKR.Ww',
+      'RRRKYYYYYYYYKRWw',
+      'RRKYYYYGGYYYYKWw',
+      'RrKSKYYYYYYKSYYY',
+      'RrRKKYyBByYKKKH.',
+      'RrRRKYYYYYYKRRH.',
+      '.RrRKYYKKYYKRR..',
+      '..RRKOOKKOOKR...',
+      '....KKK..KKK....'
+    ]],
+    slime: [{ K, L: '#d4ffb0', G: '#4fd060', D: '#1f8a3a', W: '#ffffff' }, [
+      '................',
+      '................',
+      '................',
+      '......KKKK......',
+      '....KKGGGGKK....',
+      '...KGLLGGGGGK...',
+      '..KGLLGGGGGGGK..',
+      '..KGLGGGGGGGGK..',
+      '.KGGGGGGGGGGGGK.',
+      '.KGGWKGGGGWKGGK.',
+      '.KGGKKGGGGKKGGK.',
+      'KGGGGGGKKGGGGGGK',
+      'KGGGGGGGGGGGGGGK',
+      'KDGGGGGGGGGGGGDK',
+      '.KDDDDDDDDDDDDK.',
+      '..KKKKKKKKKKKK..'
+    ]],
+    skeleton: [{ K, W: '#f2ecd8', w: '#b9ad8c', E: '#ff2d55', S: '#b8c4d6', s: '#7d8aa0', H: '#8a5a2b' }, [
+      '................',
+      '.....KKKKKK.....',
+      '....KWWWWWWK....',
+      '...KWWWWWWWWK..K',
+      '...KWKKWWKKWK.KS',
+      '...KWEKWWEKWK.KS',
+      '...KWWWKKWWWK.KS',
+      '....KWKWKWWK..KS',
+      '.....KKKKKK...KS',
+      '...KKWWKKWWKK.KS',
+      '..KWKwWWWWwKWKKS',
+      '..KWKKWKKWKKWHHH',
+      '..KK.KwWWwK.KKH.',
+      '.....KWKKWK.....',
+      '....KWWK.KWWK...',
+      '....KKKK.KKKK...'
+    ]],
+    golem: [{ K, S: '#a89c88', s: '#6f6555', L: '#d6ccb6', E: '#ffb02e', R: '#ff5a1f', G: '#4fd060' }, [
+      '................',
+      '.....KKKKKK.....',
+      '....KLLSSSSK....',
+      '....KSEKKESK....',
+      '..KKKSSSSSsKKK..',
+      '.KLLSKKKKKKSGGK.',
+      'KLSSSSLSSSSSSGSK',
+      'KSSsSSSRRSSSsSSK',
+      'KSSsKSSRRSSKsSSK',
+      'KSSsKSSSSSsKsSSK',
+      'KSSsKSsSSssKsSSK',
+      'KsssKKSSSSKKsssK',
+      '.KKK.KSSSsK.KKK.',
+      '....KSSKKSsK....',
+      '...KLSSK.KSSsK..',
+      '...KKKKK.KKKKK..'
+    ]],
+    eye: [{ K, P: '#9b4de0', p: '#5e1a96', W: '#ffffff', w: '#d9c8f5', I: '#ff2d55', M: '#8a0f2a', r: '#ff8fa3' }, [
+      '................',
+      '.....KKKKKK.....',
+      '...KKPPPPPPKK...',
+      '..KPPWWWWWWPPK..',
+      '.KPWWWWWWWWWWPK.',
+      '.KPWWWIIIIWWWPK.',
+      'KPWWWIIMMIIWWWPK',
+      'KPWWWIMKKMIWWWPK',
+      'KPWWWIMKWMIWWWPK',
+      'KPwWWIIMMIIWWwPK',
+      '.KPwWWIIIIWWwPK.',
+      '.KPrwwWWWWwwrPK.',
+      '..KppwwwwwwppK..',
+      '...KKppppppKK...',
+      '..KP.KKKKKK.PK..',
+      '..K..KP..PK..K..'
+    ]]
+  };
+
+  // 스프라이트를 16×16 캔버스로 미리 그려 두고, 그릴 때 확대만 한다
+  const SPRITES = {};
+  for (const key in SPRITE_DATA) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 16;
+    const g = cv.getContext('2d');
+    SPRITE_DATA[key][1].forEach((row, y) => {
+      for (let x = 0; x < 16; x++) {
+        if (row[x] === '.') continue;
+        g.fillStyle = SPRITE_DATA[key][0][row[x]];
+        g.fillRect(x, y, 1, 1);
+      }
+    });
+    SPRITES[key] = cv;
+  }
+
+  // 재료 사슬: 슬라임 → 해골 병사 → 골렘 (prey = 흡수해서 번식·성장하는 재료)
+  // 상성: strong = 2배 피해를 주는 용사, weak = 2배 피해를 받는 용사, resist = 절반만 받는 용사
+  const MONSTER_DEFS = {
+    slime:    { name: '슬라임',    hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
+    skeleton: { name: '해골 병사', hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage',   color: '#e8e0c8', desc: '양분 3~4에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받습니다.' },
+    golem:    { name: '골렘',      hp: 112, atk: 20, speed: 1.45, atkCd: 0.85, range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', desc: '양분 5~6에서 탄생. 해골을 재료로 흡수할수록 공격력이 자라는 최상위 몬스터. 보스 용사의 공격을 절반만 받습니다.' },
+    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,                     color: '#c084fc', desc: '마력 3+(마력≥양분)에서 탄생. 직선 시야 원거리 터렛. 매복실에서 치명타 2배.' }
+  };
+
+  const HERO_DEFS = {
+    novice: { name: '견습 용사', hp: 36,  atk: 5,  speed: 1.02, atkCd: 1.1,  range: 0.8, nutDrop: 2, manaDrop: 1, desc: '초반 침입자. 쓰러지며 주변 흙에 양분 +2, 마력 +1을 남겨 던전의 재료가 됩니다.' },
+    knight: { name: '방패 기사', hp: 98,  atk: 9,  speed: 0.84, atkCd: 1.15, range: 0.8, nutDrop: 2, manaDrop: 1, projRes: 0.35, desc: '투사체 피해 35% 감소. 슬라임에게 갑옷이 녹아 2배 피해를 받습니다. 처치 시 양분 +2, 마력 +1 환원.' },
+    mage:   { name: '화염 술사', hp: 58,  atk: 11, speed: 0.96, atkCd: 1.25, range: 2.3, nutDrop: 1, manaDrop: 2, desc: '원거리 화염 공격. 슬라임에게 2배, 해골 병사에게는 절반 피해. 처치 시 마력 +2 환원.' },
+    boss:   { name: '보스 용사', hp: 220, atk: 15, speed: 0.78, atkCd: 1.1,  range: 1.0, nutDrop: 3, manaDrop: 3, aoe: true, desc: '5·10웨이브에 등장하는 광역 공격 강적. 골렘에게는 절반 피해. 처치 시 마왕 체력 +1 회복.' }
+  };
+
+  // 용사 → 몬스터 피해 배율 (상성)
+  function heroDmgMult(heroKind, monKind) {
+    const d = MONSTER_DEFS[monKind];
+    return d.weak === heroKind ? 2 : d.resist === heroKind ? 0.5 : 1;
+  }
+
+  const PERK_DEFS = [
+    { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (2배 → 3배 → 4배...)' },
+    { id: 'mana_surge',    name: '마력 폭주',   tag: '저격 빌드', color: '#c084fc', desc: '마법 눈알의 공격 속도가 +30% 빨라집니다.' },
+    { id: 'toxic_spore',   name: '산성 폭발',   tag: '물량 빌드', color: '#4ade80', desc: '슬라임 사망 시 주변 적에게 자폭 피해(18)와 3초 둔화(-40%)를 줍니다.' },
+    { id: 'fertile_nest',  name: '비옥한 둥지', tag: '물량 빌드', color: '#34d399', desc: '번식 둥지 안 몬스터의 공격력 +30%, 받는 피해 -25%.' },
+    { id: 'gluttony',      name: '탐식의 본능', tag: '흡수 빌드', color: '#fb923c', desc: '재료 흡수 시 체력 50% 추가 회복 & 공격력이 영구적으로 +3 증가합니다.' },
+    { id: 'harvest',       name: '거름 수확',   tag: '육성 빌드', color: '#a3e635', desc: '용사 처치 시 주변 흙에 환원되는 양분과 마력이 +1씩 증가합니다.' },
+    { id: 'golden_pick',   name: '황금 곡괭이', tag: '설계 빌드', color: '#facc15', desc: '즉시 곡괭이 +2, 매 웨이브 클리어 시 곡괭이 +2 추가 지급.' },
+    { id: 'sticky_swamp',  name: '끈적한 늪',   tag: '설계 빌드', color: '#2dd4bf', desc: '점액 늪의 용사 감속 효과가 대폭 강화됩니다. (-45% → -65%)' }
+  ];
+
+  const LANDMARK_INFO = {
+    swamp: { name: '점액 늪',     color: '#2dd4bf', desc: '용사 이동속도 -45%' },
+    ore:   { name: '곡괭이 광맥', color: '#fbbf24', desc: '굴착 시 곡괭이 +3 획득' }
+  };
+
+  const SHAPE_INFO = {
+    nest:   { name: '번식 둥지', color: '#4ade80', desc: '체력 회복 + 번식 2배 + 슬라임 확산 1.5배' },
+    ambush: { name: '매복실',    color: '#fbbf24', desc: '공격 시 기습 치명타 2배' }
+  };
+
+  const DIFF_ORDER = ['easy', 'normal', 'hard'];
+  const DIFF_DEFS = {
+    easy: {
+      id: 'easy',
+      label: '하',
+      name: '하 · 입문',
+      color: '#4ade80',
+      startPick: 12,
+      wavePick: 6,
+      maxCoreHp: 5,
+      hpMult: 0.85,
+      atkMult: 0.85,
+      speedMult: 0.96,
+      next: 'normal',
+      unlockText: '',
+      desc: '여유로운 곡괭이(12개)와 완만한 용사 스탯. 클리어 시 [중] 해금.'
+    },
+    normal: {
+      id: 'normal',
+      label: '중',
+      name: '중 · 도전',
+      color: '#fbbf24',
+      startPick: 10,
+      wavePick: 5,
+      maxCoreHp: 5,
+      hpMult: 1.0,
+      atkMult: 1.0,
+      speedMult: 1.0,
+      next: 'hard',
+      unlockText: '[하] 난이도 10웨이브 클리어 시 해금',
+      desc: '표준 밸런스. 변이 카드와 지형 시너지가 빛나는 난이도. 클리어 시 [상] 해금.'
+    },
+    hard: {
+      id: 'hard',
+      label: '상',
+      name: '상 · 지옥',
+      color: '#f87171',
+      startPick: 9,
+      wavePick: 4,
+      maxCoreHp: 4,
+      hpMult: 1.28,
+      atkMult: 1.22,
+      speedMult: 1.08,
+      next: null,
+      unlockText: '[중] 난이도 10웨이브 클리어 시 해금',
+      desc: '마왕 체력 4 · 강화된 용사 파티 · 빠듯한 자원. 최고 난이도 도전!'
+    }
+  };
+
+  /* =========================================================
+   * 2. DOM 요소 및 게임 상태
+   * ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrapEl = document.getElementById('canvas-wrap');
+
+  const uiDiff = document.getElementById('ui-diff');
+  const uiWave = document.getElementById('ui-wave');
+  const uiMaze = document.getElementById('ui-maze');
+  const uiPerkCount = document.getElementById('ui-perk-count');
+  const uiStatusTag = document.getElementById('ui-status-tag');
+  const uiScore = document.getElementById('ui-score');
+  const uiHp = document.getElementById('ui-hp');
+  const uiPick = document.getElementById('ui-pick');
+  const uiInfo = document.getElementById('ui-info');
+  const cSlime = document.getElementById('c-slime');
+  const cSkeleton = document.getElementById('c-skeleton');
+  const cGolem = document.getElementById('c-golem');
+  const cEye = document.getElementById('c-eye');
+
+  const btnWave = document.getElementById('btn-wave');
+  const btnSpeed = document.getElementById('btn-speed');
+  const btnCodex = document.getElementById('btn-codex');
+  const btnReset = document.getElementById('btn-reset');
+
+  const mainScreen = document.getElementById('main-screen');
+  const mainDiffListEl = document.getElementById('main-diff-list');
+  const mainDescEl = document.getElementById('main-desc');
+  const titleCtx = document.getElementById('title-cv').getContext('2d');
+  const btnMainStart = document.getElementById('btn-main-start');
+  const btnMainCodex = document.getElementById('btn-main-codex');
+
+  const modalCodex = document.getElementById('modal-codex');
+  const modalPerk = document.getElementById('modal-perk');
+  const modalVictory = document.getElementById('modal-victory');
+  const modalReset = document.getElementById('modal-reset');
+  const modalOver = document.getElementById('modal-over');
+  const codexStats = document.getElementById('codex-stats');
+  const tabRules = document.getElementById('tab-rules');
+  const tabPerks = document.getElementById('tab-perks');
+  const tabCodex = document.getElementById('tab-codex');
+  const tabBtnRules = document.getElementById('tab-btn-rules');
+  const tabBtnPerks = document.getElementById('tab-btn-perks');
+  const tabBtnCodex = document.getElementById('tab-btn-codex');
+  const perkSubtitle = document.getElementById('perk-subtitle');
+  const perkChoicesEl = document.getElementById('perk-choices');
+  const victoryUnlock = document.getElementById('victory-unlock');
+  const victoryDesc = document.getElementById('victory-desc');
+  const btnVictoryNext = document.getElementById('btn-victory-next');
+  const diffListEl = document.getElementById('diff-list');
+  const overDesc = document.getElementById('over-desc');
+
+  let tileSize = 32;
+  let nextId = 1;
+  let lastTs = 0;
+
+  let saveData = {
+    bestWave: 1,
+    bestScore: 0,
+    seen: {},
+    cleared: { easy: false, normal: false, hard: false }
+  };
+
+  const state = {
+    grid: [],
+    rocks: [],
+    entrance: { x: 5, y: 0 },
+    core: { x: 5, y: 3 },
+    corePath: [],
+    mazeLength: 3,
+    monsters: [],
+    heroes: [],
+    projectiles: [],
+    particles: [],
+    popups: [],
+    spawnQueue: [],
+    spawnTimer: 0,
+    phase: 'title',
+    difficulty: 'easy',
+    wave: 1,
+    score: 0,
+    maxCoreHp: MAX_CORE_HP,
+    coreHp: MAX_CORE_HP,
+    pickaxes: 12,
+    speed: 1,
+    time: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    hoverTile: null,
+    forecastText: '',
+    perks: {},
+    endless: false,
+    pendingBonusMsg: ''
+  };
+
+  function getPerkLevel(id) {
+    return state.perks[id] || 0;
+  }
+
+  function isDiffUnlocked(diffId) {
+    if (TEST_UNLOCK_ALL) return !!DIFF_DEFS[diffId];
+    if (diffId === 'easy') return true;
+    if (diffId === 'normal') return !!saveData.cleared.easy;
+    if (diffId === 'hard') return !!saveData.cleared.normal;
+    return false;
+  }
+
+  /* =========================================================
+   * 3. 저장 / 도감 관리
+   * ========================================================= */
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saveData.bestWave = parsed.bestWave || 1;
+          saveData.bestScore = parsed.bestScore || 0;
+          saveData.seen = parsed.seen || {};
+          if (parsed.cleared && typeof parsed.cleared === 'object') {
+            saveData.cleared.easy = !!parsed.cleared.easy;
+            saveData.cleared.normal = !!parsed.cleared.normal;
+            saveData.cleared.hard = !!parsed.cleared.hard;
+          }
+        }
+      }
+    } catch (e) {
+      // 웹뷰 스토리지 제한 시 무시
+    }
+  }
+
+  function persistSave() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+    } catch (e) {
+      // 무시
+    }
+  }
+
+  function markSeen(key) {
+    if (!saveData.seen[key]) {
+      saveData.seen[key] = true;
+      persistSave();
+    }
+  }
+
+  function updateRecord() {
+    let changed = false;
+    if (state.wave > saveData.bestWave) {
+      saveData.bestWave = state.wave;
+      changed = true;
+    }
+    if (state.score > saveData.bestScore) {
+      saveData.bestScore = state.score;
+      changed = true;
+    }
+    if (changed) persistSave();
+  }
+
+  /* =========================================================
+   * 4. 그리드 / BFS 경로 탐색 / 시야 유틸리티
+   * ========================================================= */
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function inBounds(x, y) {
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS;
+  }
+
+  function isWalkable(x, y) {
+    if (!inBounds(x, y)) return false;
+    const t = state.grid[y][x].type;
+    return t === TILE_EMPTY || t === TILE_ENTRANCE;
+  }
+
+  function isDiggable(x, y) {
+    if (!inBounds(x, y)) return false;
+    if (state.grid[y][x].type !== TILE_DIRT) return false;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let i = 0; i < dirs.length; i++) {
+      if (isWalkable(x + dirs[i][0], y + dirs[i][1])) return true;
+    }
+    return false;
+  }
+
+  function getNeighbors(x, y) {
+    const res = [];
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let i = 0; i < dirs.length; i++) {
+      const nx = x + dirs[i][0];
+      const ny = y + dirs[i][1];
+      if (isWalkable(nx, ny)) res.push({ x: nx, y: ny });
+    }
+    return res;
+  }
+
+  function computeBfs(sx, sy) {
+    const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
+    const parent = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    const q = [{ x: sx, y: sy }];
+    dist[sy][sx] = 0;
+
+    let head = 0;
+    while (head < q.length) {
+      const cur = q[head++];
+      const nbs = getNeighbors(cur.x, cur.y);
+      for (let i = 0; i < nbs.length; i++) {
+        const nb = nbs[i];
+        if (dist[nb.y][nb.x] === -1) {
+          dist[nb.y][nb.x] = dist[cur.y][cur.x] + 1;
+          parent[nb.y][nb.x] = cur;
+          q.push(nb);
+        }
+      }
+    }
+    return { dist, parent };
+  }
+
+  function getShortestPath(sx, sy, gx, gy) {
+    if (!isWalkable(sx, sy) || !isWalkable(gx, gy)) return [];
+    const { dist, parent } = computeBfs(sx, sy);
+    if (dist[gy][gx] === -1) return [];
+    const path = [];
+    let cur = { x: gx, y: gy };
+    while (cur) {
+      path.push(cur);
+      cur = parent[cur.y][cur.x];
+    }
+    path.reverse();
+    return path;
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2) {
+    const steps = Math.max(4, Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 4));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const gx = Math.floor(x1 + (x2 - x1) * t);
+      const gy = Math.floor(y1 + (y2 - y1) * t);
+      if (!isWalkable(gx, gy)) return false;
+    }
+    return true;
+  }
+
+  // 지형 모양 시너지 계산 (번식 둥지 / 매복실)
+  function recalculateShapes() {
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        state.grid[y][x].shape = null;
+      }
+    }
+
+    // 1) 번식 둥지: 2x2 이상 열린 방
+    for (let y = 0; y < ROWS - 1; y++) {
+      for (let x = 0; x < COLS - 1; x++) {
+        if (isWalkable(x, y) && isWalkable(x + 1, y) && isWalkable(x, y + 1) && isWalkable(x + 1, y + 1)) {
+          state.grid[y][x].shape = 'nest';
+          state.grid[y][x + 1].shape = 'nest';
+          state.grid[y + 1][x].shape = 'nest';
+          state.grid[y + 1][x + 1].shape = 'nest';
+        }
+      }
+    }
+
+    // 2) 매복실: 3면이 막힌 1칸 막다른 길 (입구/마왕/둥지 제외)
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!isWalkable(x, y)) continue;
+        if ((x === state.entrance.x && y === state.entrance.y) || (x === state.core.x && y === state.core.y)) continue;
+        if (state.grid[y][x].shape === 'nest') continue;
+        let openCount = 0;
+        for (let i = 0; i < dirs.length; i++) {
+          if (isWalkable(x + dirs[i][0], y + dirs[i][1])) openCount++;
+        }
+        if (openCount === 1) {
+          state.grid[y][x].shape = 'ambush';
+        }
+      }
+    }
+  }
+
+  // 준비 단계 굴착 시 입구 기준 BFS 최장 거리 칸으로 마왕 자동 배치
+  function recalculateCore() {
+    const { dist, parent } = computeBfs(state.entrance.x, state.entrance.y);
+    let best = { x: state.entrance.x, y: state.entrance.y };
+    let maxD = 0;
+
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (dist[y][x] > maxD || (dist[y][x] === maxD && y > best.y)) {
+          maxD = dist[y][x];
+          best = { x, y };
+        }
+      }
+    }
+
+    state.core = best;
+    state.mazeLength = maxD;
+
+    const path = [];
+    let cur = best;
+    while (cur) {
+      path.push(cur);
+      cur = parent[cur.y][cur.x];
+    }
+    path.reverse();
+    state.corePath = path;
+
+    recalculateShapes();
+  }
+
+  // 흙의 양분/마력으로 예상 스폰 몬스터 결정
+  function getPredictedSpawn(cell) {
+    if (cell.mana >= 3 && cell.mana >= cell.nutrient) return 'eye';
+    if (cell.nutrient >= 5) return 'golem';
+    if (cell.nutrient >= 3) return 'skeleton';
+    if (cell.nutrient >= 1) return 'slime';
+    return null;
+  }
+
+  /* =========================================================
+   * 5. 이펙트 (파티클 / 팝업 / 흔들림)
+   * ========================================================= */
+  function addParticles(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.6 + Math.random() * 2.2;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.25 + Math.random() * 0.3,
+        maxLife: 0.55,
+        size: 2 + Math.random() * 3,
+        color
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color = '#ffffff') {
+    state.popups.push({
+      x, y,
+      text,
+      color,
+      life: 0.85,
+      maxLife: 0.85
+    });
+  }
+
+  function triggerShake(mag = 3, duration = 0.16) {
+    state.shakeMag = Math.max(state.shakeMag, mag);
+    state.shakeTime = Math.max(state.shakeTime, duration);
+  }
+
+  /* =========================================================
+   * 6. 맵 초기화 및 엔티티 생성
+   * ========================================================= */
+  function initGame(diffId) {
+    if (diffId && DIFF_DEFS[diffId] && isDiffUnlocked(diffId)) {
+      state.difficulty = diffId;
+    } else if (!isDiffUnlocked(state.difficulty)) {
+      state.difficulty = 'easy';
+    }
+    const diff = DIFF_DEFS[state.difficulty];
+
+    state.grid = [];
+    for (let y = 0; y < ROWS; y++) {
+      const row = [];
+      for (let x = 0; x < COLS; x++) {
+        let nut = 0;
+        let mana = 0;
+        if (y <= 3) {
+          nut = Math.random() < 0.45 ? 1 : 0;
+          mana = 0;
+        } else if (y <= 8) {
+          nut = randInt(0, 2);
+          mana = Math.random() < 0.4 ? 1 : 0;
+        } else {
+          nut = randInt(1, 2);
+          mana = randInt(1, 2);
+        }
+
+        row.push({ type: TILE_DIRT, nutrient: nut, mana, landmark: null, shape: null });
+      }
+      state.grid.push(row);
+    }
+
+    // 매 새 게임마다 입구(x: 2~8)와 초기 동굴 모양(4~5칸)을 랜덤 생성해 마왕 시작 위치 변화
+    const ex = randInt(2, COLS - 3);
+    state.entrance = { x: ex, y: 0 };
+    state.grid[0][ex] = { type: TILE_ENTRANCE, nutrient: 0, mana: 0, landmark: null, shape: null };
+
+    const startCells = [{ x: ex, y: 0 }];
+    let cx = ex;
+    let cy = 1;
+    state.grid[cy][cx] = { type: TILE_EMPTY, nutrient: 0, mana: 0, landmark: null, shape: null };
+    startCells.push({ x: cx, y: cy });
+
+    const extraSteps = randInt(2, 3);
+    let horizDir = Math.random() < 0.5 ? -1 : 1;
+    for (let s = 0; s < extraSteps; s++) {
+      const candidates = [];
+      if (cy + 1 <= 4 && state.grid[cy + 1][cx].type === TILE_DIRT) {
+        candidates.push({ x: cx, y: cy + 1 });
+        candidates.push({ x: cx, y: cy + 1 });
+      }
+      const nx = cx + horizDir;
+      if (nx >= 1 && nx <= COLS - 2 && state.grid[cy][nx].type === TILE_DIRT) {
+        candidates.push({ x: nx, y: cy });
+      }
+      if (candidates.length === 0) break;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      cx = pick.x;
+      cy = pick.y;
+      state.grid[cy][cx] = { type: TILE_EMPTY, nutrient: 0, mana: 0, landmark: null, shape: null };
+      startCells.push({ x: cx, y: cy });
+      if (Math.random() < 0.35) horizDir *= -1;
+    }
+
+    const isReservedStartArea = (x, y) => {
+      for (let i = 0; i < startCells.length; i++) {
+        if (Math.abs(startCells[i].x - x) <= 1 && Math.abs(startCells[i].y - y) <= 1) return true;
+      }
+      return false;
+    };
+
+    // 1) 통일된 바위 배치 (크기만 다르게: 2x2 2개, 1x3 또는 3x1 2개, 1x1 2개)
+    state.rocks = [];
+    const placeRockRect = (w, h, minY, maxY, count) => {
+      let placed = 0;
+      for (let tries = 0; tries < 80 && placed < count; tries++) {
+        const rx = randInt(1, COLS - 1 - w);
+        const ry = randInt(minY, Math.min(maxY, ROWS - 1 - h));
+        let ok = true;
+        for (let dy = 0; dy < h; dy++) {
+          for (let dx = 0; dx < w; dx++) {
+            const tx = rx + dx;
+            const ty = ry + dy;
+            if (!inBounds(tx, ty) || isReservedStartArea(tx, ty) || state.grid[ty][tx].type !== TILE_DIRT) {
+              ok = false;
+            }
+          }
+        }
+        if (ok) {
+          for (let dy = 0; dy < h; dy++) {
+            for (let dx = 0; dx < w; dx++) {
+              state.grid[ry + dy][rx + dx] = { type: TILE_ROCK, nutrient: 0, mana: 0, landmark: null, shape: null };
+            }
+          }
+          state.rocks.push({ x: rx, y: ry, w, h });
+          placed++;
+        }
+      }
+    };
+
+    placeRockRect(2, 2, 3, ROWS - 3, 2);
+    for (let i = 0; i < 2; i++) {
+      if (Math.random() < 0.5) placeRockRect(3, 1, 2, ROWS - 2, 1);
+      else placeRockRect(1, 3, 2, ROWS - 4, 1);
+    }
+    placeRockRect(1, 1, 2, ROWS - 2, 2);
+
+    // 2) 핵심 랜드마크 2종 배치 (점액 늪 5곳, 곡괭이 광맥 4곳)
+    const placeLandmark = (lm, minY, maxY, count) => {
+      let placed = 0;
+      for (let tries = 0; tries < 100 && placed < count; tries++) {
+        const lx = randInt(0, COLS - 1);
+        const ly = randInt(minY, maxY);
+        if (!isReservedStartArea(lx, ly) && state.grid[ly][lx].type === TILE_DIRT && !state.grid[ly][lx].landmark) {
+          state.grid[ly][lx].landmark = lm;
+          placed++;
+        }
+      }
+    };
+
+    placeLandmark('swamp', 2, 10, 5);
+    placeLandmark('ore', 2, 11, 4);
+
+    // 초반 탐색 유도용 자원 배치 (초기 동굴 주변 흙 5곳에 양분 1~2)
+    const adjDirt = [];
+    const seenAdj = {};
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let i = 0; i < startCells.length; i++) {
+      for (let d = 0; d < dirs.length; d++) {
+        const ax = startCells[i].x + dirs[d][0];
+        const ay = startCells[i].y + dirs[d][1];
+        const key = `${ax},${ay}`;
+        if (!seenAdj[key] && inBounds(ax, ay) && state.grid[ay][ax].type === TILE_DIRT) {
+          seenAdj[key] = true;
+          adjDirt.push(state.grid[ay][ax]);
+        }
+      }
+    }
+    for (let i = adjDirt.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = adjDirt[i];
+      adjDirt[i] = adjDirt[j];
+      adjDirt[j] = tmp;
+    }
+    for (let i = 0; i < Math.min(5, adjDirt.length); i++) {
+      adjDirt[i].nutrient = i < 2 ? 2 : 1;
+      if (i === 0) adjDirt[i].mana = 1;
+    }
+
+    state.monsters = [];
+    state.heroes = [];
+    state.projectiles = [];
+    state.particles = [];
+    state.popups = [];
+    state.spawnQueue = [];
+    state.spawnTimer = 0;
+    state.phase = 'prep';
+    state.wave = 1;
+    state.score = 0;
+    state.maxCoreHp = diff.maxCoreHp;
+    state.coreHp = diff.maxCoreHp;
+    state.pickaxes = diff.startPick;
+    state.hoverTile = null;
+    state.perks = {};
+    state.endless = false;
+    state.pendingBonusMsg = '';
+
+    recalculateCore();
+    updateForecast();
+    updateHud();
+    uiInfo.textContent = state.forecastText;
+  }
+
+  function spawnMonster(kind, tx, ty) {
+    if (state.monsters.length >= MAX_MONSTERS) return null;
+    const d = MONSTER_DEFS[kind];
+    let sx = tx;
+    let sy = ty;
+
+    // 마법 눈알이 마왕 칸과 겹치지 않도록 인접 통로로 비켜 배치
+    if (kind === 'eye' && sx === state.core.x && sy === state.core.y) {
+      let moved = false;
+      if (state.corePath.length >= 2) {
+        const prev = state.corePath[state.corePath.length - 2];
+        if (!state.monsters.some(m => m.kind === 'eye' && Math.floor(m.x) === prev.x && Math.floor(m.y) === prev.y)) {
+          sx = prev.x;
+          sy = prev.y;
+          moved = true;
+        }
+      }
+      if (!moved) {
+        const nbs = getNeighbors(tx, ty);
+        for (let i = 0; i < nbs.length; i++) {
+          if (!state.monsters.some(m => m.kind === 'eye' && Math.floor(m.x) === nbs[i].x && Math.floor(m.y) === nbs[i].y)) {
+            sx = nbs[i].x;
+            sy = nbs[i].y;
+            break;
+          }
+        }
+      }
+    }
+
+    const m = {
+      id: nextId++,
+      kind,
+      x: sx + 0.5,
+      y: sy + 0.5,
+      hp: d.hp,
+      maxHp: d.hp,
+      atk: d.atk,
+      atkCd: 0.2,
+      spreadCd: d.spreadCd || 0,
+      hunger: 100,
+      meals: 0,
+      breedCd: d.prey ? 11 : 0,
+      moveTarget: null
+    };
+    state.monsters.push(m);
+    markSeen('m_' + kind);
+    return m;
+  }
+
+  function enrichAround(tx, ty, nutAdd, manaAdd) {
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let i = 0; i < dirs.length; i++) {
+      const nx = tx + dirs[i][0];
+      const ny = ty + dirs[i][1];
+      if (inBounds(nx, ny) && state.grid[ny][nx].type === TILE_DIRT) {
+        const c = state.grid[ny][nx];
+        if (nutAdd > 0) c.nutrient = Math.min(6, c.nutrient + nutAdd);
+        if (manaAdd > 0) c.mana = Math.min(5, c.mana + manaAdd);
+      }
+    }
+  }
+
+  /* =========================================================
+   * 7. 타일 정보 조회 및 굴착 (PC/모바일 공용)
+   * ========================================================= */
+  function inspectTile(x, y) {
+    if (!inBounds(x, y)) return;
+    const cell = state.grid[y][x];
+
+    if (cell.type === TILE_ENTRANCE) {
+      uiInfo.textContent = '던전 입구 (IN) · 용사들이 침입하는 시작점입니다.';
+      return;
+    }
+    if (x === state.core.x && y === state.core.y) {
+      uiInfo.textContent = `마왕 위치 · 입구에서 가장 먼 끝(거리 ${state.mazeLength})에 자동 배치됩니다.`;
+      return;
+    }
+    if (cell.type === TILE_ROCK) {
+      uiInfo.textContent = '단단한 암반 · 파괴 불가 · 시야를 차단합니다.';
+      return;
+    }
+    if (cell.type === TILE_EMPTY) {
+      const parts = ['기본 땅'];
+      if (cell.shape && SHAPE_INFO[cell.shape]) {
+        parts.push(`${SHAPE_INFO[cell.shape].name}(${SHAPE_INFO[cell.shape].desc})`);
+      }
+      if (cell.landmark && LANDMARK_INFO[cell.landmark]) {
+        parts.push(`${LANDMARK_INFO[cell.landmark].name}(${LANDMARK_INFO[cell.landmark].desc})`);
+      }
+      uiInfo.textContent = parts.join(' · ');
+      return;
+    }
+
+    // TILE_DIRT
+    const pred = getPredictedSpawn(cell);
+    const predTxt = pred ? `예상: ${MONSTER_DEFS[pred].name}` : '몬스터 없음';
+    const lmTxt = cell.landmark && LANDMARK_INFO[cell.landmark]
+      ? ` · ${LANDMARK_INFO[cell.landmark].name}(${LANDMARK_INFO[cell.landmark].desc})`
+      : '';
+    const digTxt = isDiggable(x, y) ? ' · 탭해 굴착' : ' · 인접 통로 필요';
+    uiInfo.textContent = `흙 (양분 ${cell.nutrient} / 마력 ${cell.mana}) · ${predTxt}${lmTxt}${digTxt}`;
+  }
+
+  function digTile(x, y) {
+    if (!inBounds(x, y)) return;
+    const cell = state.grid[y][x];
+    inspectTile(x, y);
+
+    if (state.phase !== 'prep') {
+      if (cell.type === TILE_DIRT) {
+        uiInfo.textContent = '전투 중에는 굴착할 수 없습니다. 웨이브가 끝난 뒤 파내세요.';
+      }
+      return;
+    }
+
+    if (cell.type !== TILE_DIRT) return;
+
+    if (!isDiggable(x, y)) {
+      addPopup(x + 0.5, y + 0.35, '인접 통로 필요', '#9892b0');
+      return;
+    }
+
+    if (state.pickaxes <= 0) {
+      uiInfo.textContent = '곡괭이가 부족합니다! [웨이브 시작] 버튼을 눌러 전투를 시작하세요.';
+      addPopup(x + 0.5, y + 0.35, '곡괭이 부족!', '#f87171');
+      return;
+    }
+
+    const pred = getPredictedSpawn(cell);
+    const hadOre = cell.landmark === 'ore';
+
+    state.pickaxes -= 1;
+    cell.type = TILE_EMPTY;
+    cell.nutrient = 0;
+    cell.mana = 0;
+
+    let msgParts = [];
+    if (hadOre) {
+      cell.landmark = null;
+      state.pickaxes += 3;
+      addParticles(x + 0.5, y + 0.5, '#fbbf24', 12);
+      addPopup(x + 0.5, y + 0.2, '광맥 +3⛏', '#fbbf24');
+      msgParts.push('곡괭이 광맥 발견(+3)');
+    } else if (cell.landmark === 'swamp') {
+      addParticles(x + 0.5, y + 0.5, '#2dd4bf', 10);
+      addPopup(x + 0.5, y + 0.2, '점액 늪 개방!', '#2dd4bf');
+      msgParts.push('점액 늪 개방');
+    } else {
+      addParticles(x + 0.5, y + 0.5, '#a88f7b', 8);
+    }
+
+    recalculateCore();
+
+    if (pred) {
+      const mon = spawnMonster(pred, x, y);
+      if (mon) {
+        addParticles(x + 0.5, y + 0.5, MONSTER_DEFS[pred].color, 10);
+        addPopup(x + 0.5, y + 0.45, `${MONSTER_DEFS[pred].name} 탄생!`, MONSTER_DEFS[pred].color);
+        msgParts.push(`${MONSTER_DEFS[pred].name} 탄생`);
+      } else {
+        addPopup(x + 0.5, y + 0.45, '몬스터 최대치!', '#f87171');
+        msgParts.push('몬스터 최대치 도달');
+      }
+    }
+
+    const newShape = state.grid[y][x].shape;
+    if (newShape && SHAPE_INFO[newShape]) {
+      msgParts.push(`${SHAPE_INFO[newShape].name} 형성`);
+    }
+
+    if (msgParts.length > 0) {
+      uiInfo.textContent = msgParts.join(' · ');
+    } else {
+      inspectTile(x, y);
+    }
+
+    updateHud();
+  }
+
+  /* =========================================================
+   * 8. 웨이브 생성 & 예고 (10웨이브 완주 + 무한 모드)
+   * ========================================================= */
+  function buildWaveList(waveNum) {
+    if (waveNum === 1) return ['novice', 'novice'];
+    if (waveNum === 2) return ['novice', 'novice', 'novice'];
+    if (waveNum === 3) return ['novice', 'novice', 'novice', 'knight'];
+    if (waveNum === 4) return ['novice', 'novice', 'knight', 'knight', 'mage'];
+    if (waveNum === 5) return ['novice', 'novice', 'knight', 'mage', 'boss'];
+    if (waveNum === 10) return ['knight', 'mage', 'knight', 'mage', 'knight', 'mage', 'boss'];
+
+    const list = [];
+    const total = Math.min(18, 2 + waveNum + Math.floor(waveNum / 3));
+    for (let i = 0; i < total; i++) {
+      const r = (i * 37 + waveNum * 13) % 100;
+      if (r < 42) list.push('knight');
+      else if (r < 76) list.push('mage');
+      else list.push('novice');
+    }
+    if (waveNum % 5 === 0) {
+      list.push('boss');
+    }
+    return list;
+  }
+
+  function updateForecast() {
+    const list = buildWaveList(state.wave);
+    const counts = {};
+    for (let i = 0; i < list.length; i++) {
+      counts[list[i]] = (counts[list[i]] || 0) + 1;
+    }
+    const summary = Object.keys(counts).map(k => `${HERO_DEFS[k].name} x${counts[k]}`).join(', ');
+    let tip = '슬라임으로 막고 주변 흙을 비옥하게 키워보세요';
+    if (state.wave === 1) tip = '농사 구간! 슬라임 2~3마리면 거뜬히 막고 흙을 키울 수 있어요';
+    else if (state.wave === 2) tip = '비옥해진 흙을 파내 첫 해골 병사/눈알을 뽑아보세요';
+    else if (state.wave === 10) tip = '최종 용사 파티! 모은 변이 카드 시너지로 총력전!';
+    else if (counts.boss) tip = '보스 용사 등장! 골렘으로 버티고 점액 늪으로 늦추세요';
+    else if (counts.mage) tip = '화염 술사 주의! 불에 강한 해골 병사와 눈알로 대응';
+    else if (counts.knight) tip = '방패 기사는 투사체 저항! 갑옷을 녹이는 슬라임이 유리';
+
+    state.forecastText = `W${state.wave} 예고: ${summary} · ${tip}`;
+    if (state.phase === 'prep') {
+      uiInfo.textContent = state.forecastText;
+    }
+  }
+
+  function startWave() {
+    if (state.phase !== 'prep') return;
+    state.spawnQueue = buildWaveList(state.wave);
+    state.spawnTimer = 0.25;
+    state.phase = 'wave';
+    uiInfo.textContent = `웨이브 ${state.wave} 시작! 용사 ${state.spawnQueue.length}명이 침입합니다.`;
+    updateHud();
+  }
+
+  function spawnHero(kind) {
+    const d = HERO_DEFS[kind];
+    const diff = DIFF_DEFS[state.difficulty];
+    const hpScale = state.wave <= 2 ? (1 + (state.wave - 1) * 0.1) : (1 + (state.wave - 1) * 0.14);
+    const atkScale = state.wave <= 2 ? 1 : (1 + (state.wave - 2) * 0.1);
+    const bossExtra = (kind === 'boss' && state.wave === 10) ? 1.25 : 1;
+    const maxHp = Math.max(10, Math.round(d.hp * hpScale * bossExtra * diff.hpMult));
+    const atk = Math.max(2, Math.round(d.atk * atkScale * diff.atkMult));
+    state.heroes.push({
+      id: nextId++,
+      kind,
+      x: state.entrance.x + 0.5,
+      y: state.entrance.y + 0.5,
+      hp: maxHp,
+      maxHp,
+      atk,
+      speed: d.speed * diff.speedMult,
+      atkCd: 0.3,
+      slowTimer: 0,
+      path: []
+    });
+    markSeen('h_' + kind);
+  }
+
+  /* =========================================================
+   * 9. 전투 & 생태계 시뮬레이션 루프
+   * ========================================================= */
+  function updateMonsters(dt) {
+    const ambushLv = getPerkLevel('ambush_master');
+    const manaSurgeLv = getPerkLevel('mana_surge');
+    const toxicLv = getPerkLevel('toxic_spore');
+    const nestLv = getPerkLevel('fertile_nest');
+    const gluttonyLv = getPerkLevel('gluttony');
+
+    for (let i = state.monsters.length - 1; i >= 0; i--) {
+      const m = state.monsters[i];
+      if (m.hp <= 0) {
+        addParticles(m.x, m.y, MONSTER_DEFS[m.kind].color, 7);
+        if (m.kind === 'slime' && toxicLv > 0) {
+          const boomDmg = 18 * toxicLv;
+          addParticles(m.x, m.y, '#84cc16', 14);
+          addPopup(m.x, m.y - 0.3, '산성 폭발!', '#a3e635');
+          for (let j = 0; j < state.heroes.length; j++) {
+            const h = state.heroes[j];
+            if (h.hp > 0 && Math.hypot(h.x - m.x, h.y - m.y) <= 1.55) {
+              h.hp -= boomDmg;
+              h.slowTimer = Math.max(h.slowTimer, 3.0);
+              addPopup(h.x, h.y - 0.3, '-' + boomDmg, '#a3e635');
+            }
+          }
+        }
+        state.monsters.splice(i, 1);
+        continue;
+      }
+
+      const d = MONSTER_DEFS[m.kind];
+      const mx = Math.floor(m.x);
+      const my = Math.floor(m.y);
+      const cell = inBounds(mx, my) ? state.grid[my][mx] : null;
+      const inNest = cell && cell.shape === 'nest';
+      const inAmbush = cell && cell.shape === 'ambush';
+
+      if (m.atkCd > 0) m.atkCd -= dt;
+      if (m.breedCd > 0) m.breedCd -= dt * (inNest ? 2.0 : 1.0);
+
+      if (inNest && m.hp < m.maxHp) {
+        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.04 * dt);
+      }
+
+      if (m.kind === 'slime') {
+        m.spreadCd -= dt * (inNest ? 1.5 : 1.0);
+        if (m.spreadCd <= 0) {
+          m.spreadCd = d.spreadCd;
+          enrichAround(mx, my, 1, 0);
+          addParticles(m.x, m.y, '#4ade80', 4);
+        }
+      }
+
+      if (d.prey) {
+        m.hunger = Math.max(0, m.hunger - dt * 2.8);
+      }
+
+      // 1) 사거리 내 용사 탐색 및 공격
+      let targetHero = null;
+      let bestDist = Infinity;
+      for (let j = 0; j < state.heroes.length; j++) {
+        const h = state.heroes[j];
+        if (h.hp <= 0) continue;
+        const dist = Math.hypot(h.x - m.x, h.y - m.y);
+        if (dist <= d.range && dist < bestDist) {
+          if (m.kind === 'eye' && !hasLineOfSight(m.x, m.y, h.x, h.y)) continue;
+          bestDist = dist;
+          targetHero = h;
+        }
+      }
+
+      if (targetHero) {
+        if (m.atkCd <= 0) {
+          m.atkCd = m.kind === 'eye' ? d.atkCd / (1 + 0.3 * manaSurgeLv) : d.atkCd;
+          const critMult = inAmbush ? (2 + ambushLv) : 1;
+          const nestAtkMult = inNest ? (1 + 0.3 * nestLv) : 1;
+          const melt = d.strong === targetHero.kind;
+          const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1));
+          if (m.kind === 'eye') {
+            const ang = Math.atan2(targetHero.y - m.y, targetHero.x - m.x);
+            state.projectiles.push({
+              x: m.x,
+              y: m.y,
+              vx: Math.cos(ang) * 6.4,
+              vy: Math.sin(ang) * 6.4,
+              dmg,
+              crit: inAmbush,
+              fromHero: false,
+              color: inAmbush ? '#fbbf24' : '#c084fc',
+              life: 0.9
+            });
+          } else {
+            targetHero.hp -= dmg;
+            addPopup(targetHero.x, targetHero.y - 0.3, (inAmbush ? '기습! -' : melt ? '부식! -' : '-') + dmg, inAmbush ? '#fbbf24' : melt ? '#4ade80' : '#ffffff');
+            addParticles(targetHero.x, targetHero.y, d.color, 4);
+          }
+        }
+        continue;
+      }
+
+      if (d.speed === 0) continue;
+
+      // 2) 주변 용사 추격
+      let chaseHero = null;
+      let chaseDist = 2.6;
+      for (let j = 0; j < state.heroes.length; j++) {
+        const h = state.heroes[j];
+        if (h.hp <= 0) continue;
+        const dist = Math.hypot(h.x - m.x, h.y - m.y);
+        if (dist < chaseDist) {
+          chaseDist = dist;
+          chaseHero = h;
+        }
+      }
+      if (chaseHero) {
+        moveEntityToward(m, chaseHero.x, chaseHero.y, d.speed * dt);
+        continue;
+      }
+
+      // 3) 재료가 필요한 몬스터의 재료 흡수 및 번식
+      if (d.prey && m.hunger <= 75) {
+        let preyTarget = null;
+        let preyDist = 3.5;
+        for (let j = 0; j < state.monsters.length; j++) {
+          const other = state.monsters[j];
+          if (other.id === m.id || other.hp <= 0 || other.kind !== d.prey) continue;
+          const dist = Math.hypot(other.x - m.x, other.y - m.y);
+          if (dist < preyDist) {
+            preyDist = dist;
+            preyTarget = other;
+          }
+        }
+        if (preyTarget) {
+          if (preyDist <= 0.65) {
+            preyTarget.hp = 0;
+            m.hunger = 100;
+            const healPct = Math.min(1, 0.25 + 0.5 * gluttonyLv);
+            m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * healPct));
+            m.meals++;
+            if (m.kind === 'golem') {
+              m.atk = Math.min(48, m.atk + 2);
+            }
+            if (gluttonyLv > 0) {
+              m.atk = Math.min(60, m.atk + 3 * gluttonyLv);
+              addPopup(m.x, m.y - 0.5, `공격 +${3 * gluttonyLv}`, '#fb7185');
+            }
+            addParticles(preyTarget.x, preyTarget.y, d.color, 6);
+
+            const needMeals = inNest ? 1 : 2;
+            if (m.breedCd <= 0 && m.meals >= needMeals && state.monsters.length < MAX_MONSTERS) {
+              m.meals = 0;
+              m.breedCd = 11;
+              spawnMonster(m.kind, mx, my);
+              addPopup(m.x, m.y - 0.3, '번식!', d.color);
+            }
+          } else {
+            moveEntityToward(m, preyTarget.x, preyTarget.y, d.speed * dt);
+          }
+          continue;
+        }
+      }
+
+      // 4) 통로 배회
+      if (!m.moveTarget || Math.hypot(m.moveTarget.x - m.x, m.moveTarget.y - m.y) < 0.12) {
+        const nbs = getNeighbors(mx, my);
+        if (nbs.length > 0) {
+          const pick = nbs[Math.floor(Math.random() * nbs.length)];
+          m.moveTarget = { x: pick.x + 0.5, y: pick.y + 0.5 };
+        }
+      }
+      if (m.moveTarget) {
+        moveEntityToward(m, m.moveTarget.x, m.moveTarget.y, d.speed * 0.7 * dt);
+      }
+    }
+  }
+
+  function moveEntityToward(ent, tx, ty, step) {
+    const dx = tx - ent.x;
+    const dy = ty - ent.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= 0.001) return;
+    const nx = ent.x + (dx / dist) * Math.min(step, dist);
+    const ny = ent.y + (dy / dist) * Math.min(step, dist);
+    if (isWalkable(Math.floor(nx), Math.floor(ny))) {
+      ent.x = nx;
+      ent.y = ny;
+    } else {
+      ent.moveTarget = null;
+    }
+  }
+
+  function updateHeroes(dt) {
+    const harvestLv = getPerkLevel('harvest');
+    const nestLv = getPerkLevel('fertile_nest');
+    const swampLv = getPerkLevel('sticky_swamp');
+
+    const applyNestDefense = (mon, rawDmg) => {
+      if (nestLv <= 0) return rawDmg;
+      const mx = Math.floor(mon.x);
+      const my = Math.floor(mon.y);
+      if (inBounds(mx, my) && state.grid[my][mx].shape === 'nest') {
+        const reduce = Math.min(0.6, 0.25 * nestLv);
+        return Math.max(1, Math.round(rawDmg * (1 - reduce)));
+      }
+      return rawDmg;
+    };
+
+    for (let i = state.heroes.length - 1; i >= 0; i--) {
+      const h = state.heroes[i];
+      if (h.hp <= 0) {
+        const hd = HERO_DEFS[h.kind];
+        const hx = Math.floor(h.x);
+        const hy = Math.floor(h.y);
+        enrichAround(hx, hy, hd.nutDrop + harvestLv, hd.manaDrop + harvestLv);
+        state.score += h.kind === 'boss' ? 250 : 40 + state.wave * 8;
+        addParticles(h.x, h.y, '#fbbf24', 12);
+        addPopup(h.x, h.y - 0.3, '격퇴!', '#fde047');
+        state.heroes.splice(i, 1);
+        continue;
+      }
+
+      const hd = HERO_DEFS[h.kind];
+      if (h.atkCd > 0) h.atkCd -= dt;
+      if (h.slowTimer > 0) h.slowTimer = Math.max(0, h.slowTimer - dt);
+
+      // 1) 사거리 내 몬스터 공격
+      let targetMon = null;
+      let bestDist = Infinity;
+      for (let j = 0; j < state.monsters.length; j++) {
+        const m = state.monsters[j];
+        if (m.hp <= 0) continue;
+        const dist = Math.hypot(m.x - h.x, m.y - h.y);
+        if (dist <= hd.range && dist < bestDist) {
+          if (hd.range > 1.2 && !hasLineOfSight(h.x, h.y, m.x, m.y)) continue;
+          bestDist = dist;
+          targetMon = m;
+        }
+      }
+
+      if (targetMon) {
+        if (h.atkCd <= 0) {
+          h.atkCd = hd.atkCd;
+          if (h.kind === 'mage') {
+            const ang = Math.atan2(targetMon.y - h.y, targetMon.x - h.x);
+            state.projectiles.push({
+              x: h.x,
+              y: h.y,
+              vx: Math.cos(ang) * 5.6,
+              vy: Math.sin(ang) * 5.6,
+              dmg: h.atk,
+              pierce: false,
+              hitIds: {},
+              fromHero: true,
+              color: '#fb923c',
+              life: 1.0
+            });
+          } else if (hd.aoe) {
+            for (let j = 0; j < state.monsters.length; j++) {
+              const m = state.monsters[j];
+              if (m.hp > 0 && Math.hypot(m.x - h.x, m.y - h.y) <= 1.35) {
+                const dmg = applyNestDefense(m, Math.round(h.atk * heroDmgMult(h.kind, m.kind)));
+                m.hp -= dmg;
+                addPopup(m.x, m.y - 0.3, '-' + dmg, '#fb923c');
+              }
+            }
+            triggerShake(2.5, 0.12);
+          } else {
+            const dmg = applyNestDefense(targetMon, Math.round(h.atk * heroDmgMult(h.kind, targetMon.kind)));
+            targetMon.hp -= dmg;
+            addPopup(targetMon.x, targetMon.y - 0.3, '-' + dmg, '#fca5a5');
+            addParticles(targetMon.x, targetMon.y, '#fca5a5', 4);
+          }
+        }
+        continue;
+      }
+
+      // 2) 마왕 코어 도달 검사
+      const coreDist = Math.hypot(state.core.x + 0.5 - h.x, state.core.y + 0.5 - h.y);
+      if (coreDist <= 0.65) {
+        const dmgCore = h.kind === 'boss' ? 2 : 1;
+        state.coreHp = Math.max(0, state.coreHp - dmgCore);
+        addParticles(state.core.x + 0.5, state.core.y + 0.5, '#f87171', 16);
+        addPopup(state.core.x + 0.5, state.core.y + 0.2, `마왕 피격 -${dmgCore}!`, '#f87171');
+        triggerShake(5, 0.25);
+        state.heroes.splice(i, 1);
+
+        if (state.coreHp <= 0) {
+          state.phase = 'gameover';
+          updateRecord();
+          overDesc.textContent = `웨이브 ${state.wave}에서 패배했습니다. 최종 점수: ${state.score}점 (최고 웨이브: ${saveData.bestWave})`;
+          modalOver.classList.add('show');
+          updateHud();
+          return;
+        }
+        updateHud();
+        continue;
+      }
+
+      // 3) BFS 경로 따라 마왕으로 이동 (점액 늪 감속)
+      const hx = Math.floor(h.x);
+      const hy = Math.floor(h.y);
+      if (!h.path || h.path.length === 0) {
+        h.path = getShortestPath(hx, hy, state.core.x, state.core.y);
+        if (h.path.length > 0 && h.path[0].x === hx && h.path[0].y === hy) {
+          h.path.shift();
+        }
+      }
+
+      if (h.path.length > 0) {
+        const nextCell = h.path[0];
+        const cell = inBounds(hx, hy) ? state.grid[hy][hx] : null;
+        const swampFactor = swampLv > 0 ? Math.max(0.22, 0.55 - 0.2 * swampLv) : 0.55;
+        const swampMult = (cell && cell.landmark === 'swamp') ? swampFactor : 1.0;
+        const poisonMult = h.slowTimer > 0 ? 0.6 : 1.0;
+        const tx = nextCell.x + 0.5;
+        const ty = nextCell.y + 0.5;
+        const dx = tx - h.x;
+        const dy = ty - h.y;
+        const dist = Math.hypot(dx, dy);
+        const step = h.speed * swampMult * poisonMult * dt;
+        if (dist <= step) {
+          h.x = tx;
+          h.y = ty;
+          h.path.shift();
+        } else {
+          h.x += (dx / dist) * step;
+          h.y += (dy / dist) * step;
+        }
+      }
+    }
+  }
+
+  function updateProjectiles(dt) {
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+
+      const px = Math.floor(p.x);
+      const py = Math.floor(p.y);
+      if (p.life <= 0 || !isWalkable(px, py)) {
+        addParticles(p.x, p.y, p.color, 3);
+        state.projectiles.splice(i, 1);
+        continue;
+      }
+
+      let removed = false;
+      if (p.fromHero) {
+        const nestLv = getPerkLevel('fertile_nest');
+        for (let j = 0; j < state.monsters.length; j++) {
+          const m = state.monsters[j];
+          if (m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < 0.42) {
+            let dmg = Math.round(p.dmg * heroDmgMult('mage', m.kind));
+            if (nestLv > 0) {
+              const mx = Math.floor(m.x);
+              const my = Math.floor(m.y);
+              if (inBounds(mx, my) && state.grid[my][mx].shape === 'nest') {
+                dmg = Math.max(1, Math.round(dmg * (1 - Math.min(0.6, 0.25 * nestLv))));
+              }
+            }
+            m.hp -= dmg;
+            addPopup(m.x, m.y - 0.3, '-' + dmg, '#fb923c');
+            addParticles(p.x, p.y, p.color, 5);
+            state.projectiles.splice(i, 1);
+            removed = true;
+            break;
+          }
+        }
+      } else {
+        for (let j = 0; j < state.heroes.length; j++) {
+          const h = state.heroes[j];
+          if (h.hp > 0 && Math.hypot(h.x - p.x, h.y - p.y) < 0.44) {
+            const res = HERO_DEFS[h.kind].projRes || 0;
+            const dmg = Math.max(1, Math.round(p.dmg * (1 - res)));
+            h.hp -= dmg;
+            addPopup(h.x, h.y - 0.3, (p.crit ? '기습! -' : '-') + dmg, p.crit ? '#fbbf24' : '#c084fc');
+            addParticles(p.x, p.y, p.color, 5);
+            state.projectiles.splice(i, 1);
+            removed = true;
+            break;
+          }
+        }
+      }
+      if (removed) continue;
+    }
+  }
+
+  function updateEffects(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 0.7 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+
+    if (state.shakeTime > 0) {
+      state.shakeTime = Math.max(0, state.shakeTime - dt);
+    }
+  }
+
+  function update(rawDt) {
+    const dt = Math.min(0.05, rawDt) * state.speed;
+    state.time += rawDt;
+
+    updateEffects(rawDt);
+
+    if (state.phase === 'wave') {
+      if (state.spawnQueue.length > 0) {
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          const nextKind = state.spawnQueue.shift();
+          spawnHero(nextKind);
+          state.spawnTimer = state.wave <= 2 ? 2.1 : Math.max(0.8, 1.85 - state.wave * 0.08);
+        }
+      }
+
+      updateMonsters(dt);
+      updateHeroes(dt);
+      updateProjectiles(dt);
+
+      if (state.phase === 'wave' && state.spawnQueue.length === 0 && state.heroes.length === 0) {
+        const clearedWave = state.wave;
+        const diff = DIFF_DEFS[state.difficulty];
+        const bonus = clearedWave * 60 + state.mazeLength * 5;
+        const pickGain = diff.wavePick + getPerkLevel('golden_pick') * 2 + (clearedWave % 5 === 0 ? 2 : 0);
+        state.score += bonus;
+        state.pickaxes += pickGain;
+
+        let healTxt = '';
+        if (clearedWave % 5 === 0 && state.coreHp < state.maxCoreHp) {
+          state.coreHp++;
+          healTxt = ' · 보스 격파 마왕 체력 +1!';
+        }
+
+        state.wave++;
+        state.projectiles = [];
+        updateRecord();
+        state.pendingBonusMsg = `웨이브 ${clearedWave} 클리어! (+${bonus}점 · 곡괭이 +${pickGain}${healTxt})`;
+
+        if (clearedWave === 10 && !state.endless) {
+          state.phase = 'victory';
+          const wasCleared = !!saveData.cleared[state.difficulty];
+          saveData.cleared[state.difficulty] = true;
+          persistSave();
+
+          const totalPerks = Object.values(state.perks).reduce((a, b) => a + b, 0);
+          victoryDesc.textContent = `[${diff.name}] 10웨이브 최종 용사 파티를 격파했습니다! 최종 점수: ${state.score}점 · 보유 특성: ${totalPerks}개.`;
+
+          if (diff.next) {
+            const nextDiff = DIFF_DEFS[diff.next];
+            victoryUnlock.textContent = wasCleared
+              ? `[${nextDiff.name}] 난이도에 도전해 보세요!`
+              : `🔓 [${nextDiff.name}] 난이도가 해금되었습니다!`;
+            victoryUnlock.classList.add('show');
+            btnVictoryNext.textContent = `[${nextDiff.label}] 바로 도전`;
+            btnVictoryNext.style.display = 'inline-block';
+          } else {
+            victoryUnlock.textContent = '👑 모든 난이도(하 · 중 · 상)를 정복했습니다!';
+            victoryUnlock.classList.add('show');
+            btnVictoryNext.style.display = 'none';
+          }
+
+          modalVictory.classList.add('show');
+          updateHud();
+        } else {
+          openPerkModal(clearedWave, pickGain, healTxt);
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+   * 9-2. 3택 변이 카드 선택 모달
+   * ========================================================= */
+  function openPerkModal(clearedWave, pickGain, healTxt) {
+    state.phase = 'perk';
+    updateHud();
+
+    const pool = PERK_DEFS.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+    const choices = pool.slice(0, 3);
+
+    perkSubtitle.textContent = `W${clearedWave} 클리어! (곡괭이 +${pickGain}${healTxt}) — 변이 카드 1장을 고르세요.`;
+    perkChoicesEl.innerHTML = '';
+
+    for (let i = 0; i < choices.length; i++) {
+      const p = choices[i];
+      const curLv = getPerkLevel(p.id);
+      const lvBadge = curLv > 0 ? `Lv.${curLv} → ${curLv + 1}` : p.tag;
+      const div = document.createElement('div');
+      div.className = 'perk-card';
+      div.innerHTML = `
+        <div class="perk-head">
+          <span class="perk-title" style="color:${p.color}">${p.name}</span>
+          <span class="perk-tag">${lvBadge}</span>
+        </div>
+        <div class="perk-desc">${p.desc}</div>
+      `;
+      div.addEventListener('click', () => selectPerk(p));
+      perkChoicesEl.appendChild(div);
+    }
+
+    modalPerk.classList.add('show');
+  }
+
+  function selectPerk(perk) {
+    state.perks[perk.id] = (state.perks[perk.id] || 0) + 1;
+    if (perk.id === 'golden_pick') {
+      state.pickaxes += 2;
+    }
+    modalPerk.classList.remove('show');
+    state.phase = 'prep';
+    updateForecast();
+    uiInfo.textContent = `[${perk.name}] 획득! · ${state.pendingBonusMsg}`;
+    updateHud();
+  }
+
+  /* =========================================================
+   * 10. 렌더링 (Canvas 2D - 보드게임 클린 스타일)
+   * ========================================================= */
+  function fillRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function strokeRoundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function blitSprite(g, spriteKey, ox, oy, size) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(SPRITES[spriteKey], Math.round(ox), Math.round(oy), size, size);
+  }
+
+  function drawSprite(spriteKey, cx, cy, scale = 0.9) {
+    const size = Math.round(tileSize * scale);
+    blitSprite(ctx, spriteKey, cx * tileSize - size / 2, cy * tileSize - size / 2, size);
+  }
+
+  function render() {
+    ctx.save();
+    ctx.fillStyle = '#12101a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (state.shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * 2 * state.shakeMag;
+      const sy = (Math.random() - 0.5) * 2 * state.shakeMag;
+      ctx.translate(sx, sy);
+    }
+
+    const pad = Math.max(1.5, tileSize * 0.05);
+    const rad = Math.max(3, tileSize * 0.14);
+
+    // 1) 타일 렌더링
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const cell = state.grid[y][x];
+        const px = x * tileSize;
+        const py = y * tileSize;
+        const canDig = state.phase === 'prep' && isDiggable(x, y);
+
+        if (cell.type === TILE_EMPTY || cell.type === TILE_ENTRANCE) {
+          ctx.fillStyle = '#191624';
+          ctx.fillRect(px, py, tileSize, tileSize);
+
+          if (cell.shape === 'nest') {
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.14)';
+            ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.5)';
+            ctx.beginPath();
+            ctx.arc(px + tileSize * 0.5, py + tileSize - 4, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (cell.shape === 'ambush') {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+            ctx.fillRect(px + 1, py + 1, tileSize - 2, tileSize - 2);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.7)';
+            ctx.fillRect(px + tileSize * 0.32, py + tileSize - 3, tileSize * 0.36, 2);
+          }
+
+          if (cell.landmark === 'swamp') {
+            ctx.fillStyle = 'rgba(20, 184, 166, 0.36)';
+            ctx.beginPath();
+            ctx.ellipse(px + tileSize * 0.5, py + tileSize * 0.54, tileSize * 0.36, tileSize * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+            const bob = Math.sin(state.time * 2.5 + x + y) * 1.5;
+            ctx.fillStyle = 'rgba(153, 246, 228, 0.75)';
+            ctx.beginPath();
+            ctx.arc(px + tileSize * 0.42, py + tileSize * 0.5 + bob, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (cell.type === TILE_ENTRANCE) {
+            ctx.fillStyle = '#29243d';
+            fillRoundRect(px + pad, py + pad, tileSize - pad * 2, tileSize - pad * 2, rad);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = `700 ${Math.max(9, Math.floor(tileSize * 0.32))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('IN', px + tileSize / 2, py + tileSize / 2);
+          }
+        } else if (cell.type === TILE_ROCK) {
+          ctx.fillStyle = '#14121d';
+          ctx.fillRect(px, py, tileSize, tileSize);
+        } else {
+          const n = cell.nutrient;
+          const m = cell.mana;
+          let r = 50, g = 40, b = 38;
+          if (m >= 3 && m >= n) {
+            r = 66; g = 42; b = 94;
+          } else if (n >= 5) {
+            r = 52; g = 82; b = 46;
+          } else if (n >= 3) {
+            r = 49; g = 68; b = 44;
+          } else if (n >= 1) {
+            r = 54; g = 52; b = 42;
+          }
+
+          if (canDig) {
+            r = Math.min(255, r + 14);
+            g = Math.min(255, g + 12);
+            b = Math.min(255, b + 10);
+          }
+
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          fillRoundRect(px + pad, py + pad, tileSize - pad * 2, tileSize - pad * 2, rad);
+
+          if (canDig) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 1;
+            strokeRoundRect(px + pad, py + pad, tileSize - pad * 2, tileSize - pad * 2, rad);
+          }
+
+          if (cell.landmark) {
+            const lmColor = LANDMARK_INFO[cell.landmark].color;
+            ctx.fillStyle = lmColor;
+            ctx.font = `bold ${Math.max(11, Math.floor(tileSize * 0.42))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const sym = cell.landmark === 'ore' ? '◆' : '≈';
+            ctx.fillText(sym, px + tileSize / 2, py + tileSize * 0.46);
+          }
+
+          if (n > 0) {
+            const nw = Math.min(6, n) / 6 * (tileSize * 0.42);
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.8)';
+            ctx.fillRect(px + pad + 2, py + tileSize - pad - 3, nw, 2.5);
+          }
+          if (m > 0) {
+            const mw = Math.min(5, m) / 5 * (tileSize * 0.42);
+            ctx.fillStyle = 'rgba(192, 132, 252, 0.85)';
+            ctx.fillRect(px + tileSize - pad - 2 - mw, py + tileSize - pad - 3, mw, 2.5);
+          }
+        }
+      }
+    }
+
+    // 1-2) 통일된 바위 아이콘 렌더링 (차지하는 칸 크기만 다르게)
+    for (let i = 0; i < state.rocks.length; i++) {
+      const rock = state.rocks[i];
+      const rx = rock.x * tileSize + pad;
+      const ry = rock.y * tileSize + pad;
+      const rw = rock.w * tileSize - pad * 2;
+      const rh = rock.h * tileSize - pad * 2;
+      const baseRad = Math.max(4, tileSize * 0.18);
+
+      ctx.fillStyle = '#686564';
+      fillRoundRect(rx, ry, rw, rh, baseRad);
+
+      const inset = Math.min(rw, rh) * 0.16;
+      const bx = rx + inset;
+      const by = ry + inset;
+      const bw = rw - inset * 2;
+      const bh = rh - inset * 2;
+      const boulderRad = Math.min(bw, bh) * 0.5;
+
+      ctx.fillStyle = '#525052';
+      fillRoundRect(bx, by + 1.5, bw, bh, boulderRad);
+
+      ctx.fillStyle = '#9aa0a8';
+      fillRoundRect(bx, by, bw, bh, boulderRad);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      fillRoundRect(bx + bw * 0.12, by + bh * 0.1, bw * 0.65, bh * 0.32, boulderRad * 0.5);
+    }
+
+    // 2) 입구 -> 마왕 예상 BFS 경로
+    if (state.corePath.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      for (let i = 0; i < state.corePath.length; i++) {
+        const pt = state.corePath[i];
+        const cx = (pt.x + 0.5) * tileSize;
+        const cy = (pt.y + 0.5) * tileSize;
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3) 몬스터 렌더링
+    for (let i = 0; i < state.monsters.length; i++) {
+      const m = state.monsters[i];
+      drawSprite(m.kind, m.x, m.y, 0.9);
+      if (m.hp < m.maxHp) {
+        drawHpBar(m.x, m.y - 0.44, m.hp / m.maxHp, '#4ade80');
+      }
+    }
+
+    // 4) 마왕 코어
+    const corePx = state.core.x * tileSize;
+    const corePy = state.core.y * tileSize;
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+    ctx.lineWidth = 1.5;
+    strokeRoundRect(corePx + 2, corePy + 2, tileSize - 4, tileSize - 4, rad);
+    drawSprite('core', state.core.x + 0.5, state.core.y + 0.5, 1);
+
+    // 5) 용사 렌더링
+    for (let i = 0; i < state.heroes.length; i++) {
+      const h = state.heroes[i];
+      drawSprite(h.kind, h.x, h.y, h.kind === 'boss' ? 1.1 : 0.9);
+      drawHpBar(h.x, h.y - 0.46, h.hp / h.maxHp, '#f87171');
+    }
+
+    // 6) 투사체
+    for (let i = 0; i < state.projectiles.length; i++) {
+      const p = state.projectiles[i];
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x * tileSize, p.y * tileSize, p.crit ? 4.5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 7) 파티클
+    for (let i = 0; i < state.particles.length; i++) {
+      const p = state.particles[i];
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x * tileSize - p.size / 2, p.y * tileSize - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // 8) 텍스트 팝업
+    ctx.font = `bold ${Math.max(11, Math.floor(tileSize * 0.34))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < state.popups.length; i++) {
+      const pop = state.popups[i];
+      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.fillStyle = '#000';
+      ctx.fillText(pop.text, pop.x * tileSize + 1, pop.y * tileSize + 1);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x * tileSize, pop.y * tileSize);
+    }
+    ctx.globalAlpha = 1;
+
+    // 9) 호버 하이라이트
+    if (state.hoverTile) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      strokeRoundRect(state.hoverTile.x * tileSize + pad, state.hoverTile.y * tileSize + pad, tileSize - pad * 2, tileSize - pad * 2, rad);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHpBar(cx, cy, ratio, color) {
+    const w = tileSize * 0.72;
+    const h = 4;
+    const x = cx * tileSize - w / 2;
+    const y = cy * tileSize;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w * Math.max(0, Math.min(1, ratio)), h);
+  }
+
+  /* =========================================================
+   * 11. UI 동기화 & 모달
+   * ========================================================= */
+  function updateHud() {
+    const diff = DIFF_DEFS[state.difficulty];
+    uiDiff.textContent = diff.label;
+    uiDiff.className = `badge b-diff ${diff.id}`;
+    uiWave.textContent = state.endless ? `${state.wave}∞` : `${state.wave}/10`;
+    uiMaze.textContent = state.mazeLength;
+    uiScore.textContent = state.score;
+    uiPick.textContent = state.pickaxes;
+    uiHp.textContent = '♥'.repeat(state.coreHp) + '♡'.repeat(Math.max(0, state.maxCoreHp - state.coreHp));
+
+    const totalPerks = Object.values(state.perks).reduce((a, b) => a + b, 0);
+    uiPerkCount.textContent = `특성 ${totalPerks}`;
+
+    if (state.phase === 'wave') {
+      uiStatusTag.textContent = '전투 · 생태계 가동';
+      uiStatusTag.style.color = '#4ade80';
+      btnWave.textContent = `전투 중 (${state.heroes.length + state.spawnQueue.length}명)`;
+      btnWave.classList.add('fighting');
+      btnWave.disabled = true;
+    } else if (state.phase === 'perk') {
+      uiStatusTag.textContent = '변이 선택 중';
+      uiStatusTag.style.color = '#c084fc';
+      btnWave.textContent = '변이 카드 선택 중';
+      btnWave.classList.remove('fighting');
+      btnWave.disabled = true;
+    } else {
+      uiStatusTag.textContent = '준비 중';
+      uiStatusTag.style.color = '#9892b0';
+      btnWave.textContent = `웨이브 ${state.wave} 시작`;
+      btnWave.classList.remove('fighting');
+      btnWave.disabled = state.phase === 'gameover' || state.phase === 'victory';
+    }
+
+    let slimeCount = 0, skegolemCount = 0, golemCount = 0, eCount = 0;
+    for (let i = 0; i < state.monsters.length; i++) {
+      const k = state.monsters[i].kind;
+      if (k === 'slime') slimeCount++;
+      else if (k === 'skeleton') skegolemCount++;
+      else if (k === 'golem') golemCount++;
+      else if (k === 'eye') eCount++;
+    }
+    cSlime.textContent = slimeCount;
+    cSkeleton.textContent = skegolemCount;
+    cGolem.textContent = golemCount;
+    cEye.textContent = eCount;
+  }
+
+  function renderCodex() {
+    const clearTxt = DIFF_ORDER
+      .map(id => `${DIFF_DEFS[id].label}:${saveData.cleared[id] ? '✓' : '✕'}`)
+      .join(' ');
+    codexStats.textContent = `최고 웨이브: ${saveData.bestWave} | 최고 점수: ${saveData.bestScore} | 클리어(${clearTxt})`;
+
+    tabPerks.innerHTML = '';
+    const owned = PERK_DEFS.filter(p => getPerkLevel(p.id) > 0);
+    if (owned.length === 0) {
+      tabPerks.innerHTML = '<div class="card">아직 획득한 변이 카드가 없습니다. 웨이브를 클리어해 특성을 모아보세요!</div>';
+    } else {
+      owned.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<strong style="color:${p.color}">${p.name} (Lv.${getPerkLevel(p.id)})</strong>${p.desc}`;
+        tabPerks.appendChild(div);
+      });
+    }
+
+    tabCodex.innerHTML = '';
+
+    const addSection = (title, defs, prefix) => {
+      Object.keys(defs).forEach(k => {
+        const d = defs[k];
+        const unlocked = !!saveData.seen[prefix + k];
+        const div = document.createElement('div');
+        div.className = 'card' + (unlocked ? '' : ' locked');
+        div.innerHTML = unlocked
+          ? `<strong style="color:${d.color || '#fbbf24'}">[${title}] ${d.name}</strong>${d.desc}`
+          : `<strong>[${title}] ???</strong>아직 조우하지 않았습니다.`;
+        tabCodex.appendChild(div);
+      });
+    };
+
+    addSection('몬스터', MONSTER_DEFS, 'm_');
+    addSection('용사', HERO_DEFS, 'h_');
+  }
+
+  // 시스템 글꼴을 저해상도로 그린 뒤 임계값 처리해 도트 글자로 만든 타이틀 로고
+  let logoCv = null;
+  function buildLogo() {
+    logoCv = document.createElement('canvas');
+    logoCv.width = 160;
+    logoCv.height = 66;
+    const g = logoCv.getContext('2d');
+    const tmp = document.createElement('canvas');
+    tmp.width = 160;
+    tmp.height = 36;
+    const c = tmp.getContext('2d', { willReadFrequently: true });
+    const line = (txt, size, oy, bands) => {
+      c.clearRect(0, 0, 160, 36);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#fff';
+      do {
+        c.font = `900 ${size}px sans-serif`;
+      } while (c.measureText(txt).width > 150 && size-- > 8);
+      c.fillText(txt, 80, 18);
+      const d = c.getImageData(0, 0, 160, 36).data;
+      const on = (x, y) => x >= 0 && y >= 0 && d[(y * 160 + x) * 4 + 3] > 120;
+      for (let y = 0; y < 36; y++) {
+        for (let x = 0; x < 160; x++) {
+          if (on(x, y)) g.fillStyle = bands[Math.max(0, Math.min(2, Math.floor((y - 18 + size / 2) / size * 3)))];
+          else if (on(x - 1, y - 1) || on(x - 2, y - 2)) g.fillStyle = '#8a0018';
+          else continue;
+          g.fillRect(x, oy + y, 1, 1);
+        }
+      }
+    };
+    line('마왕,', 22, -4, ['#fff', '#ff8a8a', '#ff3b3b']);
+    line('절대 지켜!', 30, 26, ['#fff7a0', '#ffd000', '#ff7a00']);
+  }
+
+  // 타이틀 데모: 용사 파티가 쳐들어왔다가 몬스터에게 쫓겨나는 반복 연출
+  function drawTitle(t) {
+    if (!logoCv) buildLogo();
+    const g = titleCtx;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 160, 112);
+    g.drawImage(logoCv, 0, 0);
+    for (let x = 0; x < 160; x += 8) {
+      g.fillStyle = (x / 8) % 2 ? '#5b3a1e' : '#6b4423';
+      g.fillRect(x, 104, 8, 8);
+    }
+    g.fillStyle = '#9a6b3c';
+    g.fillRect(0, 104, 160, 1);
+
+    const ph = t % 6;
+    const hit = ph >= 4;
+    const hx = Math.round(ph < 3 ? -55 + ph * 25 : hit ? 20 - (ph - 4) * 60 : 20);
+    ['mage', 'knight', 'novice'].forEach((k, i) => {
+      if (hit && Math.floor(t * 12) % 2) return;
+      blitSprite(g, k, hx + i * 18, 88 - (ph < 3 ? (Math.floor(t * 5) + i) % 2 : 0), 16);
+    });
+    ['slime', 'skeleton', 'golem'].forEach((k, i) => {
+      blitSprite(g, k, 76 + i * 17, 88 - (ph >= 3 && ph < 4.5 && (Math.floor(t * 8) + i) % 2 ? 3 : 0), 16);
+    });
+    blitSprite(g, 'core', 126, 72, 32);
+  }
+
+  function renderMainScreen(msg) {
+    document.getElementById('t-wave').textContent = String(saveData.bestWave).padStart(2, '0');
+    document.getElementById('t-score').textContent = String(saveData.bestScore).padStart(6, '0');
+    if (TEST_UNLOCK_ALL) document.getElementById('t-foot').textContent = 'TEST MODE · 전 난이도 개방';
+
+    mainDiffListEl.innerHTML = '';
+    for (let i = 0; i < DIFF_ORDER.length; i++) {
+      const id = DIFF_ORDER[i];
+      const d = DIFF_DEFS[id];
+      const unlocked = isDiffUnlocked(id);
+      const div = document.createElement('div');
+      div.className = 'mi' + (unlocked ? '' : ' locked') + (state.difficulty === id ? ' sel' : '');
+      div.innerHTML = `<i>▶</i><span>${d.name}</span><em>${!unlocked ? 'LOCK' : saveData.cleared[id] ? 'CLEAR' : ''}</em>`;
+      div.addEventListener('click', () => {
+        if (unlocked) state.difficulty = id;
+        renderMainScreen(unlocked ? '' : d.unlockText);
+      });
+      mainDiffListEl.appendChild(div);
+    }
+    mainDescEl.textContent = msg || (DIFF_DEFS[state.difficulty] || DIFF_DEFS.easy).desc;
+  }
+
+  function openMainScreen() {
+    state.phase = 'title';
+    modalReset.classList.remove('show');
+    modalOver.classList.remove('show');
+    modalVictory.classList.remove('show');
+    modalPerk.classList.remove('show');
+    renderMainScreen();
+    mainScreen.classList.add('show');
+  }
+
+  function startFromMain() {
+    mainScreen.classList.remove('show');
+    initGame(state.difficulty);
+    resizeCanvas();
+  }
+
+  function openDifficultyModal() {
+    diffListEl.innerHTML = '';
+    for (let i = 0; i < DIFF_ORDER.length; i++) {
+      const id = DIFF_ORDER[i];
+      const d = DIFF_DEFS[id];
+      const unlocked = isDiffUnlocked(id);
+      const cleared = !!saveData.cleared[id];
+      const isCurrent = state.difficulty === id;
+
+      let badgeText = '';
+      if (!unlocked) badgeText = '🔒 잠김';
+      else if (cleared) badgeText = isCurrent ? '클리어 ✓ · 현재' : '클리어 ✓';
+      else if (isCurrent) badgeText = '현재 난이도';
+      else badgeText = '도전 가능';
+
+      const div = document.createElement('div');
+      div.className = 'diff-card' + (!unlocked ? ' locked' : '') + (isCurrent ? ' current' : '');
+      div.innerHTML = `
+        <div class="perk-head">
+          <span class="perk-title" style="color:${unlocked ? d.color : '#9892b0'}">${d.name}</span>
+          <span class="perk-tag">${badgeText}</span>
+        </div>
+        <div class="perk-desc">${unlocked ? d.desc : d.unlockText}</div>
+      `;
+
+      if (unlocked) {
+        div.addEventListener('click', () => {
+          modalReset.classList.remove('show');
+          initGame(id);
+        });
+      }
+      diffListEl.appendChild(div);
+    }
+    modalReset.classList.add('show');
+  }
+
+  /* =========================================================
+   * 12. 리사이즈 & 입력 이벤트 (모바일 터치 & PC 호환)
+   * ========================================================= */
+  function resizeCanvas() {
+    const rect = wrapEl.getBoundingClientRect();
+    const maxW = Math.max(200, rect.width - 8);
+    const maxH = Math.max(240, rect.height - 8);
+    tileSize = Math.max(16, Math.floor(Math.min(maxW / COLS, maxH / ROWS)));
+    canvas.width = tileSize * COLS;
+    canvas.height = tileSize * ROWS;
+    render();
+  }
+
+  function getTileFromEvent(ev) {
+    const rect = canvas.getBoundingClientRect();
+    const pt = (ev.changedTouches && ev.changedTouches[0])
+      || (ev.touches && ev.touches[0])
+      || ev;
+    const tx = Math.floor((pt.clientX - rect.left) / tileSize);
+    const ty = Math.floor((pt.clientY - rect.top) / tileSize);
+    if (!inBounds(tx, ty)) return null;
+    return { x: tx, y: ty };
+  }
+
+  canvas.addEventListener('mousemove', (ev) => {
+    const pos = getTileFromEvent(ev);
+    state.hoverTile = pos;
+    if (pos) inspectTile(pos.x, pos.y);
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverTile = null;
+    if (state.phase === 'prep' && state.forecastText) {
+      uiInfo.textContent = state.forecastText;
+    }
+  });
+
+  canvas.addEventListener('click', (ev) => {
+    const pos = getTileFromEvent(ev);
+    if (!pos) return;
+    digTile(pos.x, pos.y);
+  });
+
+  btnWave.addEventListener('click', startWave);
+
+  btnSpeed.addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    btnSpeed.textContent = `${state.speed}x 배속`;
+    btnSpeed.classList.toggle('fast', state.speed === 2);
+  });
+
+  btnCodex.addEventListener('click', () => {
+    renderCodex();
+    modalCodex.classList.add('show');
+  });
+
+  document.getElementById('btn-codex-close').addEventListener('click', () => {
+    modalCodex.classList.remove('show');
+  });
+
+  tabBtnRules.addEventListener('click', () => {
+    tabBtnRules.classList.add('active');
+    tabBtnPerks.classList.remove('active');
+    tabBtnCodex.classList.remove('active');
+    tabRules.style.display = 'flex';
+    tabPerks.style.display = 'none';
+    tabCodex.style.display = 'none';
+  });
+
+  tabBtnPerks.addEventListener('click', () => {
+    tabBtnPerks.classList.add('active');
+    tabBtnRules.classList.remove('active');
+    tabBtnCodex.classList.remove('active');
+    tabRules.style.display = 'none';
+    tabPerks.style.display = 'flex';
+    tabCodex.style.display = 'none';
+  });
+
+  tabBtnCodex.addEventListener('click', () => {
+    tabBtnCodex.classList.add('active');
+    tabBtnRules.classList.remove('active');
+    tabBtnPerks.classList.remove('active');
+    tabRules.style.display = 'none';
+    tabPerks.style.display = 'none';
+    tabCodex.style.display = 'flex';
+  });
+
+  document.getElementById('btn-victory-endless').addEventListener('click', () => {
+    modalVictory.classList.remove('show');
+    state.endless = true;
+    const diff = DIFF_DEFS[state.difficulty];
+    openPerkModal(10, diff.wavePick + 2 + getPerkLevel('golden_pick') * 2, '');
+  });
+
+  btnVictoryNext.addEventListener('click', () => {
+    const nextId = DIFF_DEFS[state.difficulty].next;
+    modalVictory.classList.remove('show');
+    if (nextId && isDiffUnlocked(nextId)) {
+      initGame(nextId);
+    } else {
+      openDifficultyModal();
+    }
+  });
+
+  document.getElementById('btn-victory-new').addEventListener('click', () => {
+    modalVictory.classList.remove('show');
+    openDifficultyModal();
+  });
+
+  btnReset.addEventListener('click', openDifficultyModal);
+  uiDiff.style.cursor = 'pointer';
+  uiDiff.addEventListener('click', openDifficultyModal);
+
+  btnMainStart.addEventListener('click', startFromMain);
+  btnMainCodex.addEventListener('click', () => {
+    renderCodex();
+    modalCodex.classList.add('show');
+  });
+
+  document.getElementById('btn-reset-main').addEventListener('click', openMainScreen);
+
+  // 타이틀 화면 키보드 조작: ↑↓ 난이도 선택, Enter/Space 시작
+  window.addEventListener('keydown', (ev) => {
+    if (state.phase !== 'title' || modalCodex.classList.contains('show')) return;
+    const step = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0;
+    if (step) {
+      const list = DIFF_ORDER.filter(isDiffUnlocked);
+      const idx = list.indexOf(state.difficulty) + step;
+      state.difficulty = list[(idx + list.length) % list.length];
+      renderMainScreen();
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      startFromMain();
+    } else return;
+    ev.preventDefault();
+  });
+
+  document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+    modalReset.classList.remove('show');
+  });
+
+  document.getElementById('btn-over-restart').addEventListener('click', () => {
+    modalOver.classList.remove('show');
+    initGame(state.difficulty);
+  });
+
+  document.getElementById('btn-over-main').addEventListener('click', openMainScreen);
+
+  window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeCanvas).observe(wrapEl);
+  }
+
+  /* =========================================================
+   * 13. 메인 루프 및 즉시 초기화
+   * ========================================================= */
+  let hudTimer = 0;
+  function gameLoop(ts) {
+    if (!lastTs) lastTs = ts;
+    const rawDt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    update(rawDt);
+    if (state.phase === 'title') drawTitle(ts / 1000);
+    else render();
+
+    hudTimer += rawDt;
+    if (state.phase === 'wave' && hudTimer >= 0.2) {
+      hudTimer = 0;
+      updateHud();
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  function boot() {
+    loadSave();
+    initGame('easy');
+    resizeCanvas();
+    setTimeout(resizeCanvas, 120);
+    openMainScreen();
+    requestAnimationFrame(gameLoop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
+```
