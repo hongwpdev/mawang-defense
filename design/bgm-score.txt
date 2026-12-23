@@ -1,0 +1,86 @@
+# BGM 악보. 고친 뒤 `node tools/score2song.js`를 실행하면 src/index.html의 SONGS에 반영된다.
+# 1마디 = 8분음표 8칸.  -  쉼표 /  ~  앞 음 유지 / 드럼: K 킥, S 스네어, H 하이햇
+# M 멜로디(사각파, C4~D6) / B 베이스(삼각파, G1~Bb3) / D 드럼
+
+[타이틀 | 70 BPM]
+M1 | D4 ~  -  F4 A4 ~  -  -  | M2 | Bb4 ~  A4 ~  G4 ~  -  -  |
+B1 | D2 ~  ~  ~  D2 ~  -  -  | B2 | Bb1 ~  ~  ~  A1 ~  -  -  |
+D1 | K  -  -  -  -  -  H  -  | D2 | K  -  -  -  S  -  H  -  |
+
+M3 | F4 ~  -  E4 D4 ~  -  -  | M4 | E4 ~  F4 ~  A4 ~  -  -  |
+B3 | G1 ~  ~  ~  Bb1 ~  -  - | B4 | A1 ~  -  A1 A2 ~  -  -  |
+D3 | K  -  -  H  S  -  -  H  | D4 | K  -  H  -  S  -  K  S  |
+
+M5 | D5 ~  -  C5 Bb4 ~  A4 ~ | M6 | G4 ~  A4 Bb4 A4 ~  -  -  |
+B5 | D2 ~  D3 ~  Bb1 ~  Bb2 ~| B6 | G1 ~  G2 ~  A1 ~  A2 ~  |
+D5 | K  -  H  -  S  -  H  K  | D6 | K  -  H  -  S  -  H  -  |
+
+M7 | F5 ~  E5 D5 C#5 ~  A4 ~ | M8 | D5 ~  ~  ~  -  -  -  -  |
+B7 | Bb1 ~  G1 ~  A1 ~  A2 ~ | B8 | D2 ~  A1 ~  D2 ~  -  -  |
+D7 | K  -  H  K  S  -  H  S  | D8 | K  -  S  -  K  -  -  -  |
+
+[준비 | 55 BPM]
+M1 | -  -  E4 -  -  -  F4 -  | M2 | -  -  E4 -  -  -  -  -  |
+B1 | A2 -  -  -  E2 -  -  -  | B2 | A2 -  -  -  E2 -  -  -  |
+D1 | K  -  -  -  -  -  H  -  | D2 | -  -  -  -  K  -  H  -  |
+
+M3 | -  -  C5 -  -  -  B4 -  | M4 | A4 -  -  -  -  -  -  -  |
+B3 | F2 -  -  -  G2 -  -  -  | B4 | A2 -  -  -  E2 -  -  -  |
+D3 | K  -  -  -  -  -  H  -  | D4 | -  -  -  -  K  -  -  -  |
+
+M5 | -  -  D5 -  -  -  C5 -  | M6 | B4 -  -  -  G#4 -  -  - |
+B5 | D2 -  -  -  F2 -  -  -  | B6 | E2 -  -  -  E2 -  -  -  |
+D5 | K  -  -  -  -  -  H  -  | D6 | -  -  -  -  S  -  -  -  |
+
+M7 | -  -  A4 -  C5 -  B4 -  | M8 | A4 ~  -  -  -  -  -  -  |
+B7 | F2 -  -  -  E2 -  -  -  | B8 | A2 -  -  -  -  -  -  -  |
+D7 | K  -  -  -  -  -  H  -  | D8 | K  -  -  -  -  -  -  -  |
+
+[전투 | 100 BPM]
+M1 | E5 -  G5 F#5 E5 -  B4 - | M2 | C5 -  B4 A4 B4 ~  -  -  |
+B1 | E2 E3 E2 E3 E2 E3 E2 E3 | B2 | C2 C3 C2 C3 B1 B2 B1 B2 |
+D1 | K  H  S  H  K  K  S  H  | D2 | K  H  S  H  K  H  S  S  |
+
+M3 | E5 -  G5 F#5 A5 -  G5 - | M4 | F#5 ~  D5 ~  B4 ~  -  - |
+B3 | E2 E3 E2 E3 A2 A3 A2 A3 | B4 | D2 D3 D2 D3 B1 B2 B1 B2 |
+D3 | K  H  S  H  K  K  S  H  | D4 | K  H  S  H  K  S  K  S  |
+
+M5 | G5 -  G5 F#5 E5 -  D5 - | M6 | C5 -  C5 D5 E5 ~  -  -  |
+B5 | G2 G3 G2 G3 D2 D3 D2 D3 | B6 | C2 C3 C2 C3 C2 C3 D2 D3 |
+D5 | K  H  S  H  K  K  S  H  | D6 | K  H  S  H  K  H  S  H  |
+
+M7 | A5 -  G5 F#5 G5 -  E5 - | M8 | F#5 -  D#5 -  E5 ~  -  - |
+B7 | A2 A3 G2 G3 F#2 F#3 E2 E3| B8 | B1 B2 B1 B2 E2 -  -  - |
+D7 | K  H  S  H  K  K  S  H  | D8 | K  S  K  S  K  -  S  -  |
+
+[보스 | 120 BPM]
+M1 | G5 Bb5 A5 G5 F#5 G5 A5 -| M2 | Bb5 D6 C6 Bb5 A5 ~  -  - |
+B1 | G2 G3 G2 G3 F#2 F#3 G2 G3| B2 | Bb2 Bb3 Bb2 Bb3 A2 A3 A2 A3|
+D1 | K  H  S  K  K  H  S  H  | D2 | K  H  S  K  K  S  S  H  |
+
+M3 | G5 Bb5 A5 G5 C#6 -  C6 -| M4 | Bb5 A5 G5 F#5 G5 ~  -  - |
+B3 | G2 G3 G2 G3 Eb2 Eb3 Eb2 Eb3| B4 | D2 D3 D2 D3 G2 G3 D2 D3|
+D3 | K  H  S  K  K  H  S  H  | D4 | K  S  K  S  K  H  S  S  |
+
+M5 | D6 -  C6 Bb5 C6 -  Bb5 A5| M6 | Bb5 -  A5 G5 A5 ~  -  - |
+B5 | Eb2 Eb3 Eb2 Eb3 F2 F3 F2 F3| B6 | G2 G3 G2 G3 D2 D3 D2 D3|
+D5 | K  H  S  K  K  H  S  H  | D6 | K  H  S  K  K  H  S  S  |
+
+M7 | C6 Bb5 A5 G5 F#5 G5 A5 Bb5| M8 | C6 -  F#5 -  G5 ~  -  - |
+B7 | C2 C3 C2 C3 D2 D3 D2 D3 | B8 | D2 D3 D2 D3 G2 -  D2 -  |
+D7 | K  H  S  K  K  S  S  H  | D8 | K  S  K  S  K  -  K  S  |
+
+[웨이브 클리어 | 180 BPM]
+M | C5 E5 G5 C6 ~  |
+B | C3 -  G2 C3 ~  |
+D | K  -  H  S  -  |
+
+[승리 | 150 BPM]
+M | G4 G4 G4 C5 ~  E5 G5 C6 ~  |
+B | G2 G2 G2 C3 ~  C3 G2 C3 ~  |
+D | K  -  K  S  -  H  K  S  -  |
+
+[패배 | 120 BPM]
+M | G4 ~  F#4 ~  F4 ~  E4 ~  |
+B | G2 ~  F#2 ~  F2 ~  C2 ~  |
+D | K  -  -  -  S  -  K  -  |
