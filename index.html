@@ -421,155 +421,88 @@
     padding: 10px;
   }
 
-  /* 메인 타이틀 화면 */
+  /* 메인 타이틀 화면 (고전 8비트 아케이드 스타일) */
   #main-screen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 20%, #241b3d 0%, var(--bg) 65%);
+    z-index: 90;
     display: none;
     justify-content: center;
-    align-items: center;
-    padding: 18px 14px;
-    z-index: 90;
+    align-items: flex-start;
+    overflow-y: auto;
+    background: #000;
+    color: #fff;
+    font: 700 14px/1.4 "Courier New", Courier, monospace;
   }
-
-  #main-screen.show {
-    display: flex;
+  #main-screen.show { display: flex; }
+  #main-screen::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.3) 2px 4px);
   }
-
   .main-box {
     width: 100%;
-    max-width: 420px;
-    max-height: 92dvh;
-    overflow-y: auto;
-    background: rgba(24, 22, 34, 0.94);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 22px 18px 18px;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .title-hero {
-    text-align: center;
+    max-width: 360px;
+    min-height: 100%;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-  }
-
-  .title-emblem {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
-    background: linear-gradient(145deg, #2a1d44, #171226);
-    border: 1px solid rgba(244, 63, 94, 0.5);
-    display: flex;
     justify-content: center;
-    align-items: center;
-    box-shadow: 0 6px 20px rgba(244, 63, 94, 0.22);
-    margin-bottom: 2px;
-  }
-
-  .title-hero h1 {
-    margin: 0;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: -0.6px;
-    background: linear-gradient(90deg, #fb7185, #c084fc, #38bdf8);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .title-hero p {
-    margin: 0;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-
-  .test-pill {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #fde047;
-    background: rgba(250, 204, 21, 0.12);
-    border: 1px solid rgba(250, 204, 21, 0.35);
-    border-radius: 999px;
-    padding: 2px 10px;
-    margin-top: 2px;
-  }
-
-  .main-diff-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .main-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .btn-start-big {
-    padding: 13px 12px;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: -0.2px;
-  }
-
-  .main-record {
+    gap: 16px;
     text-align: center;
-    font-size: 11.5px;
-    color: var(--muted);
-    padding-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
+  .t-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: auto;
+    color: #ff3b3b;
+    letter-spacing: 1px;
+  }
+  .t-top b { display: block; color: #fff; }
+  #title-cv { width: 320px; max-width: 100%; image-rendering: pixelated; }
+  .t-sub { color: #3fd0ff; font-size: 12px; letter-spacing: 4px; }
+  #main-diff-list { width: 230px; max-width: 100%; text-align: left; }
+  .mi { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 17px; cursor: pointer; }
+  .mi i { font-style: normal; visibility: hidden; }
+  .mi em { margin-left: auto; font-style: normal; font-size: 11px; color: #3fd0ff; }
+  .mi.sel { color: #ffd000; }
+  .mi.sel i { visibility: visible; animation: blink 0.6s steps(1) infinite; }
+  .mi.locked { color: #555; }
+  #main-desc { margin: 0; min-height: 3.2em; font-size: 12px; font-weight: 400; color: #aaa; }
+  #main-screen button { border-radius: 0; background: #000; transition: none; }
+  #btn-main-start {
+    border: 3px solid #fff;
+    box-shadow: 4px 4px 0 #a00018;
+    padding: 12px 26px;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #ffd000;
+  }
+  #btn-main-start span { animation: blink 1s steps(1) infinite; }
+  #btn-main-codex { border: 0; padding: 6px; font-size: 13px; text-decoration: underline; }
+  .t-foot { margin-top: auto; font-size: 11px; letter-spacing: 1px; color: #666; }
+  @keyframes blink { 65% { opacity: 0; } }
 </style>
 </head>
 <body>
 <!-- 메인 타이틀 화면 -->
 <div id="main-screen" class="show">
   <div class="main-box">
-    <div class="title-hero">
-      <div class="title-emblem" aria-hidden="true">
-        <svg viewBox="0 0 8 8" width="42" height="42" shape-rendering="crispEdges">
-          <rect x="0" y="0" width="1" height="2" fill="#f43f5e"/>
-          <rect x="6" y="0" width="1" height="2" fill="#f43f5e"/>
-          <rect x="1" y="1" width="1" height="1" fill="#f43f5e"/>
-          <rect x="7" y="1" width="1" height="1" fill="#f43f5e"/>
-          <rect x="3" y="1" width="2" height="1" fill="#6d28d9"/>
-          <rect x="1" y="2" width="1" height="1" fill="#f43f5e"/>
-          <rect x="2" y="2" width="4" height="1" fill="#6d28d9"/>
-          <rect x="6" y="2" width="1" height="1" fill="#f43f5e"/>
-          <rect x="1" y="3" width="6" height="2" fill="#6d28d9"/>
-          <rect x="2" y="3" width="1" height="1" fill="#fef08a"/>
-          <rect x="5" y="3" width="1" height="1" fill="#fef08a"/>
-          <rect x="2" y="5" width="4" height="1" fill="#6d28d9"/>
-          <rect x="3" y="5" width="2" height="1" fill="#f43f5e"/>
-          <rect x="1" y="6" width="1" height="1" fill="#f43f5e"/>
-          <rect x="2" y="6" width="1" height="1" fill="#6d28d9"/>
-          <rect x="5" y="6" width="1" height="1" fill="#6d28d9"/>
-          <rect x="6" y="6" width="1" height="1" fill="#f43f5e"/>
-          <rect x="2" y="7" width="1" height="1" fill="#f43f5e"/>
-          <rect x="5" y="7" width="1" height="1" fill="#f43f5e"/>
-        </svg>
-      </div>
-      <h1>마왕, 절대 지켜!</h1>
-      <p>땅을 파고 생태계를 키워 10웨이브 용사 파티를 막아내세요</p>
-      <span class="test-pill">테스트 모드 · 상/중/하 전 난이도 선택 가능</span>
+    <div class="t-top">
+      <span>BEST WAVE<b id="t-wave">01</b></span>
+      <span>HI-SCORE<b id="t-score">000000</b></span>
     </div>
-
-    <div class="main-diff-list" id="main-diff-list"></div>
-
-    <div class="main-actions">
-      <button id="btn-main-start" class="btn-primary btn-start-big">게임 시작</button>
-      <button id="btn-main-codex">도감 / 규칙 보기</button>
-    </div>
-
-    <div class="main-record" id="main-record">최고 웨이브: 1 · 최고 점수: 0</div>
+    <canvas id="title-cv" width="160" height="112"></canvas>
+    <div class="t-sub">던전 생태계 디펜스</div>
+    <div id="main-diff-list"></div>
+    <p id="main-desc"></p>
+    <button id="btn-main-start"><span>PRESS START</span></button>
+    <button id="btn-main-codex">도감 / 규칙</button>
+    <div class="t-foot" id="t-foot">© 2026 MAWANG DEFENSE</div>
   </div>
 </div>
 
@@ -949,7 +882,8 @@
 
   const mainScreen = document.getElementById('main-screen');
   const mainDiffListEl = document.getElementById('main-diff-list');
-  const mainRecordEl = document.getElementById('main-record');
+  const mainDescEl = document.getElementById('main-desc');
+  const titleCtx = document.getElementById('title-cv').getContext('2d');
   const btnMainStart = document.getElementById('btn-main-start');
   const btnMainCodex = document.getElementById('btn-main-codex');
 
@@ -2274,24 +2208,25 @@
     ctx.stroke();
   }
 
-  function drawSprite(spriteKey, cx, cy, scale = 0.82) {
+  function blitSprite(g, spriteKey, ox, oy, px) {
     const grid = SPRITES[spriteKey];
     const pal = PALETTES[spriteKey];
     if (!grid || !pal) return;
-    const size = tileSize * scale;
-    const px = size / 8;
-    const ox = cx * tileSize - size / 2;
-    const oy = cy * tileSize - size / 2;
-
+    const w = Math.ceil(px);
     for (let r = 0; r < 8; r++) {
       const row = grid[r];
       for (let c = 0; c < 8; c++) {
         const ch = row[c];
         if (ch === '.') continue;
-        ctx.fillStyle = pal[ch] || '#fff';
-        ctx.fillRect(ox + c * px, oy + r * px, Math.ceil(px), Math.ceil(px));
+        g.fillStyle = pal[ch] || '#fff';
+        g.fillRect(ox + c * px, oy + r * px, w, w);
       }
     }
+  }
+
+  function drawSprite(spriteKey, cx, cy, scale = 0.82) {
+    const size = tileSize * scale;
+    blitSprite(ctx, spriteKey, cx * tileSize - size / 2, cy * tileSize - size / 2, size / 8);
   }
 
   function render() {
@@ -2623,47 +2558,88 @@
     addSection('용사', HERO_DEFS, 'h_');
   }
 
-  function renderMainScreen() {
-    const clearTxt = DIFF_ORDER
-      .map(id => `${DIFF_DEFS[id].label}:${saveData.cleared[id] ? '✓' : '✕'}`)
-      .join(' · ');
-    mainRecordEl.textContent = `최고 웨이브: ${saveData.bestWave} | 최고 점수: ${saveData.bestScore} | 클리어(${clearTxt})`;
+  // 시스템 글꼴을 저해상도로 그린 뒤 임계값 처리해 도트 글자로 만든 타이틀 로고
+  let logoCv = null;
+  function buildLogo() {
+    logoCv = document.createElement('canvas');
+    logoCv.width = 160;
+    logoCv.height = 66;
+    const g = logoCv.getContext('2d');
+    const tmp = document.createElement('canvas');
+    tmp.width = 160;
+    tmp.height = 36;
+    const c = tmp.getContext('2d', { willReadFrequently: true });
+    const line = (txt, size, oy, bands) => {
+      c.clearRect(0, 0, 160, 36);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#fff';
+      do {
+        c.font = `900 ${size}px sans-serif`;
+      } while (c.measureText(txt).width > 150 && size-- > 8);
+      c.fillText(txt, 80, 18);
+      const d = c.getImageData(0, 0, 160, 36).data;
+      const on = (x, y) => x >= 0 && y >= 0 && d[(y * 160 + x) * 4 + 3] > 120;
+      for (let y = 0; y < 36; y++) {
+        for (let x = 0; x < 160; x++) {
+          if (on(x, y)) g.fillStyle = bands[Math.max(0, Math.min(2, Math.floor((y - 18 + size / 2) / size * 3)))];
+          else if (on(x - 1, y - 1) || on(x - 2, y - 2)) g.fillStyle = '#8a0018';
+          else continue;
+          g.fillRect(x, oy + y, 1, 1);
+        }
+      }
+    };
+    line('마왕,', 22, -4, ['#fff', '#ff8a8a', '#ff3b3b']);
+    line('절대 지켜!', 30, 26, ['#fff7a0', '#ffd000', '#ff7a00']);
+  }
+
+  // 타이틀 데모: 용사 파티가 쳐들어왔다가 몬스터에게 쫓겨나는 반복 연출
+  function drawTitle(t) {
+    if (!logoCv) buildLogo();
+    const g = titleCtx;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 160, 112);
+    g.drawImage(logoCv, 0, 0);
+    for (let x = 0; x < 160; x += 8) {
+      g.fillStyle = (x / 8) % 2 ? '#5b3a1e' : '#6b4423';
+      g.fillRect(x, 104, 8, 8);
+    }
+    g.fillStyle = '#9a6b3c';
+    g.fillRect(0, 104, 160, 1);
+
+    const ph = t % 6;
+    const hit = ph >= 4;
+    const hx = Math.round(ph < 3 ? -56 + ph * 28 : hit ? 28 - (ph - 4) * 60 : 28);
+    ['mage', 'knight', 'novice'].forEach((k, i) => {
+      if (hit && Math.floor(t * 12) % 2) return;
+      blitSprite(g, k, hx + i * 18, 88 - (ph < 3 ? (Math.floor(t * 5) + i) % 2 : 0), 2);
+    });
+    ['moss', 'beetle', 'lizard'].forEach((k, i) => {
+      blitSprite(g, k, 84 + i * 17, 88 - (ph >= 3 && ph < 4.5 && (Math.floor(t * 8) + i) % 2 ? 3 : 0), 2);
+    });
+    blitSprite(g, 'core', 136, 80, 3);
+  }
+
+  function renderMainScreen(msg) {
+    document.getElementById('t-wave').textContent = String(saveData.bestWave).padStart(2, '0');
+    document.getElementById('t-score').textContent = String(saveData.bestScore).padStart(6, '0');
+    if (TEST_UNLOCK_ALL) document.getElementById('t-foot').textContent = 'TEST MODE · 전 난이도 개방';
 
     mainDiffListEl.innerHTML = '';
     for (let i = 0; i < DIFF_ORDER.length; i++) {
       const id = DIFF_ORDER[i];
       const d = DIFF_DEFS[id];
       const unlocked = isDiffUnlocked(id);
-      const cleared = !!saveData.cleared[id];
-      const isSelected = state.difficulty === id;
-
-      let badgeText = '';
-      if (!unlocked) badgeText = '🔒 잠김';
-      else if (cleared) badgeText = isSelected ? '클리어 ✓ · 선택됨' : '클리어 ✓';
-      else if (isSelected) badgeText = '선택됨';
-      else badgeText = '선택 가능';
-
       const div = document.createElement('div');
-      div.className = 'diff-card' + (!unlocked ? ' locked' : '') + (isSelected ? ' current' : '');
-      div.innerHTML = `
-        <div class="perk-head">
-          <span class="perk-title" style="color:${unlocked ? d.color : '#9892b0'}">${d.name}</span>
-          <span class="perk-tag">${badgeText}</span>
-        </div>
-        <div class="perk-desc">${unlocked ? d.desc : d.unlockText}</div>
-      `;
-
-      if (unlocked) {
-        div.addEventListener('click', () => {
-          state.difficulty = id;
-          renderMainScreen();
-        });
-      }
+      div.className = 'mi' + (unlocked ? '' : ' locked') + (state.difficulty === id ? ' sel' : '');
+      div.innerHTML = `<i>▶</i><span>${d.name}</span><em>${!unlocked ? 'LOCK' : saveData.cleared[id] ? 'CLEAR' : ''}</em>`;
+      div.addEventListener('click', () => {
+        if (unlocked) state.difficulty = id;
+        renderMainScreen(unlocked ? '' : d.unlockText);
+      });
       mainDiffListEl.appendChild(div);
     }
-
-    const sel = DIFF_DEFS[state.difficulty] || DIFF_DEFS.easy;
-    btnMainStart.textContent = `[${sel.name}] 게임 시작`;
+    mainDescEl.textContent = msg || (DIFF_DEFS[state.difficulty] || DIFF_DEFS.easy).desc;
   }
 
   function openMainScreen() {
@@ -2839,6 +2815,21 @@
 
   document.getElementById('btn-reset-main').addEventListener('click', openMainScreen);
 
+  // 타이틀 화면 키보드 조작: ↑↓ 난이도 선택, Enter/Space 시작
+  window.addEventListener('keydown', (ev) => {
+    if (state.phase !== 'title' || modalCodex.classList.contains('show')) return;
+    const step = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0;
+    if (step) {
+      const list = DIFF_ORDER.filter(isDiffUnlocked);
+      const idx = list.indexOf(state.difficulty) + step;
+      state.difficulty = list[(idx + list.length) % list.length];
+      renderMainScreen();
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      startFromMain();
+    } else return;
+    ev.preventDefault();
+  });
+
   document.getElementById('btn-reset-cancel').addEventListener('click', () => {
     modalReset.classList.remove('show');
   });
@@ -2865,7 +2856,8 @@
     lastTs = ts;
 
     update(rawDt);
-    render();
+    if (state.phase === 'title') drawTitle(ts / 1000);
+    else render();
 
     hudTimer += rawDt;
     if (state.phase === 'wave' && hudTimer >= 0.2) {
