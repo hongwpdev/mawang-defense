@@ -1,8 +1,10 @@
 // 자동 플레이로 난이도별 승률을 잰다. 먼저 `node build.js --test`로 test.html을 만들어야 한다.
-// 사용법: node tools/bot.js [판수=20]
+// 사용법: node tools/bot.js [판수=20] ['{"normal":{"hpGrow":0.3},"mon":{"golem":{"hp":150}}}' 수치 덮어쓰기] [난이도 목록]
 const { chromium } = require('playwright');
 const path = require('path');
 const N = Number(process.argv[2]) || 20;
+const OVER = JSON.parse(process.argv[3] || '{}');
+const DIFFS = (process.argv[4] || 'easy,normal,hard').split(',');
 
 (async () => {
   const browser = await chromium.launch();
@@ -11,8 +13,13 @@ const N = Number(process.argv[2]) || 20;
   page.on('pageerror', e => errs.push(e.message));
   await page.goto('file://' + path.join(__dirname, '..', 'test.html'));
   await page.waitForTimeout(300);
-  const res = await page.evaluate((N) => {
+  const res = await page.evaluate(([N, OVER, DIFFS]) => {
     const T = window.__t, S = T.state;
+    for (const d in OVER) {
+      if (d === 'mon') for (const k in OVER.mon) Object.assign(T.MONSTER_DEFS[k], OVER.mon[k]);
+      else if (d === 'hero') for (const k in OVER.hero) Object.assign(T.HERO_DEFS[k], OVER.hero[k]);
+      else for (const k of (d === 'all' ? Object.keys(T.DIFF_DEFS) : [d])) Object.assign(T.DIFF_DEFS[k], OVER[d]);
+    }
     const hide = () => document.querySelectorAll('.show').forEach(e => e.classList.remove('show'));
     // greedy: 양분·마력이 높은 흙부터 곡괭이를 다 쓴다 / lazy: 몬스터가 나올 흙만 판다
     function prep(strat) {
@@ -45,7 +52,7 @@ const N = Number(process.argv[2]) || 20;
       return { win: S.phase === 'victory', wave: S.wave, hp: S.coreHp, pops };
     }
     const out = {};
-    for (const d of ['easy', 'normal', 'hard']) for (const st of ['greedy', 'lazy']) {
+    for (const d of DIFFS) for (const st of ['greedy', 'lazy']) {
       let wins = 0, hp = 0; const lost = {}; const pop = Array(10).fill(0), cnt = Array(10).fill(0);
       for (let i = 0; i < N; i++) {
         const r = run(d, st);
@@ -56,7 +63,7 @@ const N = Number(process.argv[2]) || 20;
         ` lostAt ${JSON.stringify(lost)} pop ${pop.map((p, k) => cnt[k] ? Math.round(p / cnt[k]) : '-').join(',')}`;
     }
     return out;
-  }, N);
+  }, [N, OVER, DIFFS]);
   for (const k in res) console.log(k.padEnd(14), res[k]);
   if (errs.length) console.log('ERRORS', errs);
   await browser.close();

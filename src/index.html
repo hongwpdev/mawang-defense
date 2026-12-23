@@ -661,7 +661,6 @@
   const TILE_ENTRANCE = 2;
   const TILE_ROCK = 3; // 파괴 불가 · 시야 차단 암반
   const MAX_CORE_HP = 5;
-  const MAX_MONSTERS = 38;
   const SAVE_KEY = 'eco_dungeon_save_v3';
   const TEST_UNLOCK_ALL = true; // 테스트용: 상/중/하 전 난이도 개방 (정식 배포 시 false로 전환)
 
@@ -861,9 +860,9 @@
   // 재료 사슬: 슬라임 → 해골 병사 → 골렘 (prey = 흡수해서 번식·성장하는 재료)
   // 상성: strong = 2배 피해를 주는 용사, weak = 2배 피해를 받는 용사, resist = 절반만 받는 용사
   const MONSTER_DEFS = {
-    slime:    { name: '슬라임',    hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
-    skeleton: { name: '해골 병사', hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage',   color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~4에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받습니다.' },
-    golem:    { name: '골렘',      hp: 112, atk: 20, speed: 1.45, atkCd: 0.85, range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '양분 5~6에서 탄생. 해골을 재료로 흡수할수록 공격력이 자라는 최상위 몬스터. 보스 용사의 공격을 절반만 받습니다.' },
+    slime:    { name: '슬라임',    soil: 1, hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
+    skeleton: { name: '해골 병사', soil: 3, hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage',   color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~5에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받습니다.' },
+    golem:    { name: '골렘',      soil: 6, hp: 150, atk: 20, speed: 0.6,  atkCd: 1.3,  range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '양분이 가득 찬 흙(6)에서만 탄생. 느리지만 단단하고, 번식하지 않는 대신 해골을 재료로 흡수할수록 공격력이 자랍니다. 보스 용사의 공격을 절반만 받습니다.' },
     eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,                     color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 3+(마력≥양분)에서 탄생. 직선 시야 원거리 터렛. 매복실에서 치명타 2배.' }
   };
 
@@ -914,6 +913,9 @@
       hpMult: 0.85,
       atkMult: 0.85,
       speedMult: 0.96,
+      hpGrow: 0.12,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.09,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      maxMon: 28,
       next: 'normal',
       unlockText: '',
       desc: '여유로운 곡괭이(12개)와 완만한 용사 스탯. 클리어 시 [중] 해금.'
@@ -929,6 +931,9 @@
       hpMult: 1.0,
       atkMult: 1.0,
       speedMult: 1.0,
+      hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.15,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      maxMon: 28,
       next: 'hard',
       unlockText: '[하] 난이도 10웨이브 클리어 시 해금',
       desc: '표준 밸런스. 변이 카드와 지형 시너지가 빛나는 난이도. 클리어 시 [상] 해금.'
@@ -944,6 +949,9 @@
       hpMult: 1.28,
       atkMult: 1.22,
       speedMult: 1.08,
+      hpGrow: 0.26,   // 웨이브마다 용사 체력이 늘어나는 폭
+      atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
+      maxMon: 28,
       next: null,
       unlockText: '[중] 난이도 10웨이브 클리어 시 해금',
       desc: '마왕 체력 4 · 강화된 용사 파티 · 빠듯한 자원. 최고 난이도 도전!'
@@ -1268,9 +1276,9 @@
   // 흙의 양분/마력으로 예상 스폰 몬스터 결정
   function getPredictedSpawn(cell) {
     if (cell.mana >= 3 && cell.mana >= cell.nutrient) return 'eye';
-    if (cell.nutrient >= 5) return 'golem';
-    if (cell.nutrient >= 3) return 'skeleton';
-    if (cell.nutrient >= 1) return 'slime';
+    if (cell.nutrient >= MONSTER_DEFS.golem.soil) return 'golem';
+    if (cell.nutrient >= MONSTER_DEFS.skeleton.soil) return 'skeleton';
+    if (cell.nutrient >= MONSTER_DEFS.slime.soil) return 'slime';
     return null;
   }
 
@@ -1538,7 +1546,7 @@
   }
 
   function spawnMonster(kind, tx, ty) {
-    if (state.monsters.length >= MAX_MONSTERS) return null;
+    if (state.monsters.length >= DIFF_DEFS[state.difficulty].maxMon) return null;
     const d = MONSTER_DEFS[kind];
     let sx = tx;
     let sy = ty;
@@ -1729,7 +1737,8 @@
     if (waveNum === 10) return ['knight', 'mage', 'knight', 'mage', 'knight', 'mage', 'boss'];
 
     const list = [];
-    const total = Math.min(18, 2 + waveNum + Math.floor(waveNum / 3));
+    // 6~9웨이브는 웨이브 번호만큼(6→6명 … 9→9명), 무한 모드는 더 빠르게 늘어난다
+    const total = Math.min(18, waveNum + (waveNum > 10 ? 5 : 0));
     for (let i = 0; i < total; i++) {
       const r = (i * 37 + waveNum * 13) % 100;
       if (r < 42) list.push('knight');
@@ -1776,8 +1785,8 @@
   function spawnHero(kind) {
     const d = HERO_DEFS[kind];
     const diff = DIFF_DEFS[state.difficulty];
-    const hpScale = state.wave <= 2 ? (1 + (state.wave - 1) * 0.1) : (1 + (state.wave - 1) * 0.14);
-    const atkScale = state.wave <= 2 ? 1 : (1 + (state.wave - 2) * 0.1);
+    const hpScale = 1 + (state.wave - 1) * diff.hpGrow;
+    const atkScale = 1 + Math.max(0, state.wave - 2) * diff.atkGrow;
     const bossExtra = (kind === 'boss' && state.wave === 10) ? 1.25 : 1;
     const maxHp = Math.max(10, Math.round(d.hp * hpScale * bossExtra * diff.hpMult));
     const atk = Math.max(2, Math.round(d.atk * atkScale * diff.atkMult));
@@ -1999,7 +2008,7 @@
             addParticles(preyTarget.x, preyTarget.y, d.color, 6);
 
             const needMeals = inNest ? 1 : 2;
-            if (m.breedCd <= 0 && m.meals >= needMeals && state.monsters.length < MAX_MONSTERS) {
+            if (m.kind !== 'golem' && m.breedCd <= 0 && m.meals >= needMeals && state.monsters.length < DIFF_DEFS[state.difficulty].maxMon) {
               m.meals = 0;
               m.breedCd = 11;
               spawnMonster(m.kind, mx, my);
@@ -2522,9 +2531,9 @@
           let r = 50, g = 40, b = 38;
           if (m >= 3 && m >= n) {
             r = 66; g = 42; b = 94;
-          } else if (n >= 5) {
+          } else if (n >= MONSTER_DEFS.golem.soil) {
             r = 52; g = 82; b = 46;
-          } else if (n >= 3) {
+          } else if (n >= MONSTER_DEFS.skeleton.soil) {
             r = 49; g = 68; b = 44;
           } else if (n >= 1) {
             r = 54; g = 52; b = 42;
