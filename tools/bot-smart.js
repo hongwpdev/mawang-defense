@@ -2,7 +2,7 @@
 //   greedy   양분·마력이 높은 흙부터            camp  입구 가까운 흙부터 (입구 농성)
 //   long     마왕 옆을 파서 길을 길게            deep  깊은 층(기름지고 마력 많은 흙)부터
 //   eye      마법 눈알이 나올 흙 우선            golem 골렘 > 해골이 나올 흙 우선
-//   nest     2x2 방(번식 둥지)을 완성하는 흙 우선   ambush 막다른 칸(매복실)에 몬스터, 특히 눈알을 낳기
+//   nest     2x2 방(번식 둥지)을 완성하는 흙 우선   ambush golem 방침 + 막다른 칸(매복실)에서 낳기
 //   swamp    점액 늪을 파서 길에 넣기
 //   balanced 진형 조건(슬라임 6 · 해골 4 · 골렘 2 · 눈알 3)에 모자란 종류 우선
 // 사용법: node tools/bot-smart.js [판수] [방침 목록] [난이도] ['{"easy":{"hpMult":1.2}}' 수치 덮어쓰기]
@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,camp,long,deep,eye,golem,balanced').split(','); const DIFF = process.argv[4] || 'hard'; const OVER = JSON.parse(process.argv[5] || '{}');
 (async () => {
   const browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto('file://' + require('path').join(__dirname, '..', 'test.html') + ''); await page.waitForTimeout(300);
+  await page.goto('file://' + (process.env.TEST_HTML || require('path').join(__dirname, '..', 'test.html'))); await page.waitForTimeout(300);
   const res = await page.evaluate(([N, STR, DIFF, OVER]) => {
     const T = window.__t, S = T.state;
     for (const d in OVER) Object.assign(T.DIFF_DEFS[d], OVER[d]);
@@ -19,7 +19,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
     const PERKPREF = {
       greedy: null, camp: null, long: null, deep: null,
       nest: ['fertile_nest', 'harvest', 'gluttony', 'golden_pick', 'toxic_spore', 'sticky_swamp', 'mana_surge', 'ambush_master'],
-      ambush: ['ambush_master', 'mana_surge', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'sticky_swamp', 'toxic_spore'],
+      ambush: ['ambush_master', 'harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge'],
       swamp: ['sticky_swamp', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'toxic_spore', 'mana_surge', 'ambush_master'],
       eye: ['mana_surge', 'ambush_master', 'harvest', 'golden_pick', 'fertile_nest', 'sticky_swamp', 'toxic_spore', 'gluttony'],
       balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'ambush_master'],
@@ -47,8 +47,10 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
             }
           }
           if (strat === 'ambush') {
-            if (nb.length === 1 && pred) sc += pred === 'eye' ? 14 : 7;           // 막다른 칸에서 태어난다
-            if (nb.some(d => (S.grid[y + d[1]][x + d[0]].shape === 'ambush'))) sc -= 9; // 이미 만든 매복실은 깨지 않는다
+            // golem 방침에 더해: 길 옆 막다른 칸에서 몬스터를 낳고, 이미 만든 매복실은 깨지 않는다
+            // (마왕 칸 옆은 길 끝을 늘리는 것이라 포켓이 아니다)
+            if (nb.length === 1 && pred && !(x + nb[0][0] === S.core.x && y + nb[0][1] === S.core.y)) sc += 6;
+            if (nb.some(d => (S.grid[y + d[1]][x + d[0]].shape === 'ambush'))) sc -= 4;
           }
           if (strat === 'swamp') {
             if (c.landmark === 'swamp') sc += 12;
@@ -57,8 +59,8 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
             sc += Math.max(0, 6 - 2 * near);
           }
           if (strat === 'eye' && pred === 'eye') sc += 12;
-          if (strat === 'golem' && pred === 'golem') sc += 12;
-          if (strat === 'golem' && pred === 'skeleton') sc += 4;
+          if ((strat === 'golem' || strat === 'ambush') && pred === 'golem') sc += 12;
+          if ((strat === 'golem' || strat === 'ambush') && pred === 'skeleton') sc += 4;
           if (strat === 'balanced' && pred && c0[pred] < NEED[pred]) sc += 10;
           if (sc > bs) { bs = sc; best = [x, y]; }
         }

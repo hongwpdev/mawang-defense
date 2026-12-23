@@ -380,7 +380,7 @@
       <div class="card">
         <strong style="color:#4ade80">2. 파낸 '모양' 시너지 (2가지)</strong>
         • <strong>번식 둥지 (2×2+ 넓은 방 · 초록)</strong>: 몬스터 체력 회복 + 번식 2배 + 슬라임 확산 1.5배<br>
-        • <strong>매복실 (3면이 막힌 1칸 포켓 · 노랑)</strong>: 지나가는 용사에게 <strong>치명타 2배</strong>
+        • <strong>매복실 (3면이 막힌 1칸 포켓 · 노랑)</strong>: 여기서 태어난 몬스터는 돌아다니지 않고 숨어 있다가 기습합니다. 뛰쳐나온 뒤 8초까지 <strong>치명타 3배</strong>, 싸움이 끝나면 돌아옵니다
       </div>
       <div class="card">
         <strong style="color:#fbbf24">3. 핵심 지형물 (3가지)</strong>
@@ -859,7 +859,7 @@
 
   // 마왕 6종: 새 게임마다 무작위로 한 명이 던전의 주인이 되고, 저마다 특기가 다르다
   const KING_DEFS = [
-    { name: '철갑 마왕', desc: '마왕 체력 +2' },
+    { name: '철갑 마왕', desc: '마왕 체력 +2 · 웨이브마다 첫 피격을 막음' },
     { name: '꼬마 마왕', desc: '웨이브 클리어마다 곡괭이 +2' },
     { name: '암흑 술사', desc: '마법 눈알 공격력 +40%' },
     { name: '마수왕',    desc: '포효가 5초마다 · 더 넓게(3.2칸)' },
@@ -888,7 +888,7 @@
   }
 
   const PERK_DEFS = [
-    { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (2배 → 3배 → 4배...)' },
+    { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (3배 → 4배 → 5배...)' },
     { id: 'mana_surge',    name: '마력 폭주',   tag: '저격 빌드', color: '#c084fc', desc: '마법 눈알의 공격 속도가 +30% 빨라집니다.' },
     { id: 'toxic_spore',   name: '산성 폭발',   tag: '물량 빌드', color: '#4ade80', desc: '슬라임 사망 시 주변 적에게 자폭 피해(18)와 3초 둔화(-40%)를 줍니다.' },
     { id: 'fertile_nest',  name: '비옥한 둥지', tag: '물량 빌드', color: '#34d399', desc: '번식 둥지 안 몬스터의 공격력 +30%, 받는 피해 -25%.' },
@@ -913,7 +913,7 @@
 
   const SHAPE_INFO = {
     nest:   { name: '번식 둥지', color: '#4ade80', desc: '체력 회복 + 번식 2배 + 슬라임 확산 1.5배' },
-    ambush: { name: '매복실',    color: '#fbbf24', desc: '공격 시 기습 치명타 2배' }
+    ambush: { name: '매복실',    color: '#fbbf24', desc: '여기서 태어난 몬스터가 숨어 있다 기습 · 뛰쳐나온 뒤 8초까지 치명타 3배' }
   };
 
   const DIFF_ORDER = ['easy', 'normal', 'hard'];
@@ -1078,6 +1078,7 @@
     grid: [],
     rocks: [],
     entrances: [{ x: 5, y: 0 }], // 용사가 들어오는 입구들 (상 난이도는 2곳)
+    armor: 0,                    // 철갑 마왕의 갑옷: 1이면 다음 피격 한 번을 막는다
     spawnN: 0,                   // 이번 웨이브에 들어온 용사 수 (입구를 번갈아 쓰는 데 쓴다)
     core: { x: 5, y: 3 },
     corePath: [],
@@ -1880,6 +1881,9 @@
       kind,
       x: sx + 0.5,
       y: sy + 0.5,
+      hx: sx + 0.5, // 태어난 자리 (매복실이면 싸움 뒤에 돌아온다)
+      hy: sy + 0.5,
+      amb: 0,
       hp: d.hp,
       maxHp: d.hp,
       atk: d.atk,
@@ -2100,6 +2104,7 @@
     if (state.phase !== 'prep') return;
     state.spawnQueue = buildWaveList(state.wave);
     state.spawnN = 0;
+    state.armor = kingIs(1) ? 1 : 0;
     state.spawnTimer = state.spawnGap = 0.25;
     state.coreCd = 0;
     state.phase = 'wave';
@@ -2186,7 +2191,10 @@
       const my = Math.floor(m.y);
       const cell = inBounds(mx, my) ? state.grid[my][mx] : null;
       const inNest = cell && cell.shape === 'nest';
-      const inAmbush = cell && cell.shape === 'ambush';
+      // 매복실 안에 있거나 뛰쳐나온 지 8초 안이면 기습(치명타) 상태
+      if (cell && cell.shape === 'ambush') m.amb = 8;
+      else if (m.amb > 0) m.amb -= dt;
+      const inAmbush = m.amb > 0;
 
       if (m.atkCd > 0) m.atkCd -= dt;
       if (m.skCd > 0) m.skCd -= dt;
@@ -2226,7 +2234,7 @@
       if (targetHero) {
         if (m.atkCd <= 0) {
           m.atkCd = m.kind === 'eye' ? d.atkCd / (1 + 0.3 * manaSurgeLv) : d.atkCd;
-          const critMult = inAmbush ? (2 + ambushLv) : 1;
+          const critMult = inAmbush ? (3 + ambushLv) : 1;
           const nestAtkMult = inNest ? (1 + 0.3 * nestLv) : 1;
           const melt = d.strong === targetHero.kind;
           const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1) * (state.form.all ? 1.15 : 1) * (m.kind === 'eye' && kingIs(3) ? 1.4 : 1));
@@ -2352,7 +2360,17 @@
         }
       }
 
-      // 4) 통로 배회
+      // 4) 매복실에서 태어난 몬스터는 배회하지 않고 제 매복실로 돌아가 숨는다
+      const hcx = Math.floor(m.hx);
+      const hcy = Math.floor(m.hy);
+      if (state.grid[hcy][hcx].shape === 'ambush') {
+        const back = mx === hcx && my === hcy ? [] : getShortestPath(mx, my, hcx, hcy);
+        if (back[1]) moveEntityToward(m, back[1].x + 0.5, back[1].y + 0.5, d.speed * dt);
+        else moveEntityToward(m, m.hx, m.hy, d.speed * dt);
+        continue;
+      }
+
+      // 5) 통로 배회
       if (!m.moveTarget || Math.hypot(m.moveTarget.x - m.x, m.moveTarget.y - m.y) < 0.12) {
         const nbs = getNeighbors(mx, my);
         if (nbs.length > 0) {
@@ -2510,11 +2528,13 @@
       // 2) 마왕 코어 도달 검사
       const coreDist = Math.hypot(state.core.x + 0.5 - h.x, state.core.y + 0.5 - h.y);
       if (coreDist <= 0.65) {
-        const dmgCore = h.kind === 'boss' ? 2 : 1;
+        // 철갑 마왕은 웨이브마다 첫 피격을 갑옷으로 막는다
+        const dmgCore = state.armor ? 0 : h.kind === 'boss' ? 2 : 1;
+        state.armor = 0;
         state.coreHp = Math.max(0, state.coreHp - dmgCore);
         state.hurt += dmgCore;
-        addParticles(state.core.x + 0.5, state.core.y + 0.5, '#f87171', 16);
-        addPopup(state.core.x + 0.5, state.core.y + 0.2, `마왕 피격 -${dmgCore}!`, '#f87171');
+        addParticles(state.core.x + 0.5, state.core.y + 0.5, dmgCore ? '#f87171' : '#c9d4e3', 16);
+        addPopup(state.core.x + 0.5, state.core.y + 0.2, dmgCore ? `마왕 피격 -${dmgCore}!` : '철갑이 막았다!', dmgCore ? '#f87171' : '#c9d4e3');
         triggerShake(5, 0.25);
         sfx('hurt');
         state.heroes.splice(i, 1);
@@ -3073,7 +3093,7 @@
     uiMaze.textContent = state.mazeLength;
     uiScore.textContent = state.score;
     uiPick.textContent = state.pickaxes;
-    uiHp.textContent = '♥'.repeat(state.coreHp) + '♡'.repeat(Math.max(0, state.maxCoreHp - state.coreHp));
+    uiHp.textContent = '♥'.repeat(state.coreHp) + '♡'.repeat(Math.max(0, state.maxCoreHp - state.coreHp)) + (state.armor || kingIs(1) && state.phase !== 'wave' ? '◆' : ''); // ◆ = 철갑 마왕의 갑옷
 
     const totalPerks = Object.values(state.perks).reduce((a, b) => a + b, 0);
     uiPerkCount.textContent = `특성 ${totalPerks}`;
