@@ -13,7 +13,8 @@ const body = Object.keys(S).map(k => {
   if (s.rows.some(r => r.length !== s.rows.length)) throw new Error(k + ': 정사각형이 아닙니다');
   for (const r of s.rows) for (const ch of r) if (ch !== '.' && !s.pal[ch]) throw new Error(k + ': 팔레트에 없는 글자 ' + ch);
   const pal = Object.entries(s.pal).map(([c, v]) => (c === 'K' ? 'K' : `${c}: '${v}'`)).join(', ');
-  return `    ${k}: [{ ${pal} }, [\n${s.rows.map(r => `      '${r}'`).join(',\n')}\n    ]]`;
+  // 줄들을 +로 이어 둔다: 소스에서는 줄 단위로 읽히고, 빌드하면 한 문자열로 합쳐진다
+  return `    ${k}: [{ ${pal} },\n${s.rows.map(r => `      '${r}'`).join(' +\n')}\n    ]`;
 }).join(',\n');
 src = src.slice(0, start) + '  const SPRITE_DATA = {\n' + body + src.slice(end);
 fs.writeFileSync(file, src);

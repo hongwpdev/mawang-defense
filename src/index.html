@@ -291,7 +291,7 @@
       <span>BEST WAVE<b id="t-wave">01</b></span>
       <span>HI-SCORE<b id="t-score">000000</b></span>
     </div>
-    <canvas id="title-cv" width="160" height="120"></canvas>
+    <canvas id="title-cv" width="320" height="240"></canvas>
     <div class="t-sub">던전 생태계 디펜스</div>
     <div id="main-diff-list"></div>
     <p id="main-desc"></p>
@@ -468,500 +468,650 @@
   // 16×16 도트 스프라이트: [팔레트(글자 → 색), 16줄]. '.'은 투명, K는 공통 외곽선
   const K = '#160d1f';
   const SPRITE_DATA = {
-    core: [{ K, H: '#efe6c8', h: '#a8956a', G: '#ffc93c', P: '#6a35b8', p: '#3f1a78', E: '#ff2d55', Y: '#fff36b', W: '#ffffff', A: '#3a3352', a: '#5d5580', R: '#c2152f', r: '#7a0b1c', M: '#ff2d55' }, [
-      'HH....................HH',
-      'HhH..................HhH',
-      '.HhH................HhH.',
-      '.HhhH..............HhhH.',
-      '..HhhH...G.GG.G...HhhH..',
-      '..KHhhK.GG.GG.GG.KhhHK..',
-      '...KHhhKGGGGGGGGKhhHK...',
-      '....KKKKPPPPPPPPKKKK....',
-      '....KPPPPPPPPPPPPPPK....',
-      '....KPEEKPPPPPPKEEPK....',
-      '....KPYEEKPPPPKEEYPK....',
-      '....KPPWPPPppPPPWPPK....',
-      '.KK.KPPWKKKKKKKKWPPK.KK.',
-      'KAAKKKPPPPPPPPPPPPKKKAAK',
-      'KAaAAKKPPPPPPPPPPKKAAaAK',
-      'KAAAAAKKKKKKKKKKKKAAAAAK',
-      'RKAAAKAAAAAGGAAAAAKAAAKR',
-      'RRKKKAAaAAMMMMAAaAAKKKRR',
-      'RrRRKAAAAAMMMMAAAAAKRRrR',
-      'RrRRKAaAAAAGGAAAAaAKRRrR',
-      'RrRRKKAAAAAAAAAAAAKKRRrR',
-      'RrRRRKAAKKAAAAKKAAKRRRrR',
-      'RrrRRKAAKKAAAAKKAAKRRrrR',
-      'KKKKKKKKKKKKKKKKKKKKKKKK'
-    ]],
-    novice: [{ K, B: '#8a5a2b', S: '#ffd2a1', T: '#2f6fe0', t: '#1d48a0', W: '#e8eef7', Y: '#ffc93c', H: '#8a5a2b', L: '#d9d2c0', O: '#6b3f1d', R: '#e03131' }, [
-      '................',
-      '.....KKKKKK.....',
-      '....KBBBBBBK....',
-      '...KBBBBBBBBK...',
-      '...KRRRRRRRRK..K',
-      '...KSKSSSSKSK.KW',
-      '...KSSSSSSSSK.KW',
-      '....KSSSSSSK..KW',
-      '...KKTTTTTTKK.KW',
-      '..KTTTTTTTTTTKKW',
-      '..KSKTTTTTTKSYYY',
-      '..KKKYYYYYYKKKH.',
-      '....KTTttTTK....',
-      '....KLLKKLLK....',
-      '....KOOKKOOK....',
-      '....KKK..KKK....'
-    ]],
-    knight: [{ K, R: '#e03131', A: '#c9d1dc', a: '#8793a3', C: '#2f6fe0', c: '#1d48a0', Y: '#ffc93c' }, [
-      '.......RR.......',
-      '......RRRR......',
-      '.....KKRRKK.....',
-      '....KAAAAAAK....',
-      '....KAAAAAAK....',
-      '....KKKKKKAK....',
-      '....KAaAaAAK....',
-      '.KKKKKAAAAKK....',
-      'KCCCCCKAAAAAK...',
-      'KCYYYCKAaaAAKK..',
-      'KCCYCCKAAAAAAAK.',
-      'KCCYCCKAaaAAKK..',
-      '.KCCCKAAAAAAK...',
-      '..KKKKAAKKAAK...',
-      '....KaaK.KaaK...',
-      '....KKKK.KKKK...'
-    ]],
-    mage: [{ K, O: '#f2701d', o: '#b84a0c', S: '#ffd2a1', R: '#8e2bd6', r: '#5e1a96', Y: '#ffe14a', F: '#ff5a1f', B: '#8a5a2b' }, [
-      '.......K.....F..',
-      '......KOK...FYF.',
-      '.....KOOK...FYF.',
-      '....KOOOOK...F..',
-      '...KOOoOOOK..B..',
-      '.KKKKKKKKKKK.B..',
-      '.KOOOOOOOOOK.B..',
-      '..KKSSSSSKK..B..',
-      '...KSKSKSK..KBK.',
-      '...KSSSSSK.KSBK.',
-      '..KKRRRRRKKK.B..',
-      '.KRRRRYRRRRK.B..',
-      '.KRRRRRRRRRK.B..',
-      '.KRRRRRRRRRK.B..',
-      '.KrRRRRRRRrK.B..',
-      '.KKKKKKKKKKK.K..'
-    ]],
-    healer: [{ K, W: '#f4f1ea', w: '#c9c3b4', Y: '#ffd866', S: '#ffd2a1', T: '#2dd4bf', G: '#7dffb0', B: '#8a5a2b' }, [
-      '................',
-      '.....KKKKKK...G.',
-      '....KWWWWWWK.GYG',
-      '...KWWWWWWWWK.G.',
-      '...KWYYYYYYWK.B.',
-      '...KYSKSSKSYK.B.',
-      '...KWSSSSSSWK.B.',
-      '....KSSSSSSK..B.',
-      '...KKWWWWWWKKKBK',
-      '..KWWWTTTTWWKSBK',
-      '..KWWWWTTWWWWKB.',
-      '..KWWWWTTWWWWKB.',
-      '..KWWWWTTWWWWKB.',
-      '..KWWWWTTWWWWKB.',
-      '..KwWWWWWWWWwKB.',
-      '..KKKKKKKKKKKKK.'
-    ]],
-    boss: [{ K, W: '#ffffff', w: '#9fd8ff', Y: '#ffc93c', y: '#c98a12', S: '#ffd2a1', R: '#e03131', r: '#9c1b1b', G: '#3fd0ff', B: '#2f6fe0', O: '#6b3f1d', H: '#c98a12' }, [
-      '..W..........W..',
-      '..WW.KKKKKK.WW..',
-      '...WKYYYYYYKW..W',
-      '...KYYYYYYYYK.WW',
-      '...KYSSSSSSYK.Ww',
-      '...KSKSSSSKSK.Ww',
-      '...KSSSSSSSSK.Ww',
-      '.RRRKSSSSSSKR.Ww',
-      'RRRKYYYYYYYYKRWw',
-      'RRKYYYYGGYYYYKWw',
-      'RrKSKYYYYYYKSYYY',
-      'RrRKKYyBByYKKKH.',
-      'RrRRKYYYYYYKRRH.',
-      '.RrRKYYKKYYKRR..',
-      '..RRKOOKKOOKR...',
-      '....KKK..KKK....'
-    ]],
-    slime: [{ K, L: '#d4ffb0', G: '#4fd060', D: '#1f8a3a', W: '#ffffff' }, [
-      '................',
-      '................',
-      '................',
-      '......KKKK......',
-      '....KKGGGGKK....',
-      '...KGLLGGGGGK...',
-      '..KGLLGGGGGGGK..',
-      '..KGLGGGGGGGGK..',
-      '.KGGGGGGGGGGGGK.',
-      '.KGGWKGGGGWKGGK.',
-      '.KGGKKGGGGKKGGK.',
-      'KGGGGGGKKGGGGGGK',
-      'KGGGGGGGGGGGGGGK',
-      'KDGGGGGGGGGGGGDK',
-      '.KDDDDDDDDDDDDK.',
-      '..KKKKKKKKKKKK..'
-    ]],
-    skeleton: [{ K, W: '#f2ecd8', w: '#b9ad8c', E: '#ff2d55', S: '#b8c4d6', s: '#7d8aa0', H: '#8a5a2b' }, [
-      '................',
-      '.....KKKKKK.....',
-      '....KWWWWWWK....',
-      '...KWWWWWWWWK..K',
-      '...KWKKWWKKWK.KS',
-      '...KWEKWWEKWK.KS',
-      '...KWWWKKWWWK.KS',
-      '....KWKWKWWK..KS',
-      '.....KKKKKK...KS',
-      '...KKWWKKWWKK.KS',
-      '..KWKwWWWWwKWKKS',
-      '..KWKKWKKWKKWHHH',
-      '..KK.KwWWwK.KKH.',
-      '.....KWKKWK.....',
-      '....KWWK.KWWK...',
-      '....KKKK.KKKK...'
-    ]],
-    golem: [{ K, C: '#c07850', L: '#e0a47a', c: '#8a4f30', E: '#2a1408' }, [
-      '......KKKKK.....',
-      '.....KLLCCCK....',
-      '.....KCECECK....',
-      '....KKCCCCCKK...',
-      '..KKLLCCCCCCCKK.',
-      '.KLLCCCCCCCCCCCK',
-      '.KLCCCCCCCCCCCcK',
-      '.KCCCKCCCCCKCCcK',
-      '.KCCCKCCcCCKCCcK',
-      '.KCCCKCCcCCKCCcK',
-      '.KLCCKCCCCCKCCcK',
-      '.KCCcKCCCCCKCccK',
-      '.KKKKKCCCCCKKKKK',
-      '....KCCcKCCcK...',
-      '...KLCCcKLCcK...',
-      '...KKKKKKKKKK...'
-    ]],
-    eye: [{ K, P: '#9b4de0', p: '#5e1a96', W: '#ffffff', w: '#d9c8f5', I: '#ff2d55', M: '#8a0f2a', r: '#ff8fa3' }, [
-      '................',
-      '.....KKKKKK.....',
-      '...KKPPPPPPKK...',
-      '..KPPWWWWWWPPK..',
-      '.KPWWWWWWWWWWPK.',
-      '.KPWWWIIIIWWWPK.',
-      'KPWWWIIMMIIWWWPK',
-      'KPWWWIMKKMIWWWPK',
-      'KPWWWIMKWMIWWWPK',
-      'KPwWWIIMMIIWWwPK',
-      '.KPwWWIIIIWWwPK.',
-      '.KPrwwWWWWwwrPK.',
-      '..KppwwwwwwppK..',
-      '...KKppppppKK...',
-      '..KP.KKKKKK.PK..',
-      '..K..KP..PK..K..'
-    ]],
-    dirt: [{ B: '#6b4423', L: '#8a5a2b', D: '#4a2e16', d: '#3a2210' }, [
-      'BBBBBBBBBBBBBBBD',
-      'BLBBBBBBdBBBBBBD',
-      'BBBBBBBBBBBBLBBD',
-      'BBBdBBBBBBBBBBBD',
-      'BBBBBBBLBBBBBBBD',
-      'BBBBBBBBBBBdBBBD',
-      'BLBBBBBBBBBBBBBD',
-      'BBBBBdBBBBBBBBBD',
-      'BBBBBBBBBLBBBBBD',
-      'BBBBBBBBBBBBBdBD',
-      'BBdBBBBBBBBBBBBD',
-      'BBBBBBLBBBBBBBBD',
-      'BBBBBBBBBBdBBBBD',
-      'BLBBBBBBBBBBBBBD',
-      'BBBBdBBBBBBBLBBD',
+    core: [{ a: '#dccdc0', b: '#a49a9b', c: '#8c7d80', d: '#717285', e: '#815155', f: '#595464', g: '#474759', h: '#383342', i: '#791421', j: '#3f0f19', k: '#221e2c', l: '#1f0810', m: '#0d0918', n: '#090006', o: '#000004', K },
+      '.........KK..........KK.........' +
+      '........KmnK........KloK........' +
+      '.......KkaoK....K...KoalK.......' +
+      '......KaablK...KmK..KkjanK......' +
+      '.....KbaanK..KKgkmKK.KneaeK.....' +
+      '.....KaaalKKKmfabhmmKKoiaboK....' +
+      '.....KcaaaomdddabhddgoaaeeoK....' +
+      '.....KebaeaadddafgddbaeceeoK....' +
+      '......KeceebdddgfhdgfeecclK.....' +
+      '.......KneefbdgaaffbfnehmK......' +
+      '........KknalbbaaaalkonnK.......' +
+      '.....K...KoaiijcbjiikomK..K.....' +
+      '....KmKKKmobainoooljgoKKKKkK....' +
+      '....KboomokgfabooobgfdkmmnaK....' +
+      '....KkaboaoffdbooofggoambaaK....' +
+      '....KocaahkkffboooffmckcbaoK....' +
+      '....KocddhhoofbooobgmgdddddoK...' +
+      '...KmbffhhhokooooooogghaaagkK...' +
+      '...KmmoaahohdddkhmddhokmkocmK...' +
+      '....KKohmkohdddadbbdhgkkkkKK....' +
+      '....KoffgoohfgddkddgggohfhmK....' +
+      '....KmdkkjjkhfkhahgfhljlhdmK....' +
+      '....KkbbcjinkkdffdokojjhbbmoK...' +
+      '...KjladflibaadffmadfjnndcllK...' +
+      '...KklbdcnlbdfnndmkdfnncgdjiK...' +
+      '..KjiillnjlbkhieiejhanjndliijK..' +
+      '..KjeiiiiilbbniiiiekbnjjiiiinmK.' +
+      '..KliiiiijjhkgjiiildknjiiijinlK.' +
+      '..KlilnjjlodbmjienmdbmojjjninmK.' +
+      '...KelKKoodddkKKoKmgddomKKkjmK..' +
+      '....KmK.KmkkmmK.KKkkkkmK..KkK...' +
+      '.....K...KKKKK....KKKKK....K....'
+    ],
+    novice: [{ a: '#fdfde8', b: '#eae1c8', c: '#d8c0ae', d: '#a6acb2', e: '#a68b6f', f: '#ab6544', g: '#75786a', h: '#635c4d', i: '#794831', j: '#6b301d', k: '#463d33', l: '#43190e', m: '#201e22', n: '#160d13', o: '#0e0105', K },
+      '...........KKK..................' +
+      '..........KmgmKK................' +
+      '.........KmhkdanKK..............' +
+      '........KgddbdaddmK.............' +
+      '.......KggdaabgdbbK.............' +
+      '......KnhgdbddddddnK........KKK.' +
+      '......KohgghddddgggK.......KmnmK' +
+      '......KohhddaakkkbdmK......KabmK' +
+      '......KhggdllffflongK.....KaabmK' +
+      '.....KnhhoocbocclelnK....KaaddK.' +
+      '.....KmooffcbobboanK....KaadbK..' +
+      '....KKKKoffbbcbbbaK....KaaddK...' +
+      '...KnooKKolbbccbbbK...KaaddgK...' +
+      '..KmciiaKKollcbbbK...KaaddmK....' +
+      '.KmdffffahhlljlloKKKKaaddmK.....' +
+      '.KdififfakfglffllkooaaddKK......' +
+      'KogibbifakfebllllooeaddmK.......' +
+      'KogjgdiiholcbbllolnlfooK........' +
+      'KolijeiidojlccffflaboeeK........' +
+      'KngiiiidmojiloiflbbboKoK........' +
+      '.KojjjkcoljjiioollclK.K.........' +
+      '..KdgkoollokkkkooooK............' +
+      '...KmoooogeffikhooK.............' +
+      '....KKohlkoiehokloK.............' +
+      '.....KnhikoKKokkifoK............' +
+      '....KohhikK..KokkioK............' +
+      '....KilieK....KklioK............' +
+      '...KojflnK....KjjioK............' +
+      '...KliioK.....KojioK............' +
+      '...KfffoK.....KojjiiK...........' +
+      '...KnlfoK......KooooK...........' +
+      '....KKKK........KKKK............'
+    ],
+    knight: [{ a: '#f9fcf8', b: '#f0d9b1', c: '#cfd3d7', d: '#adb8c3', e: '#aa9e93', f: '#a07f61', g: '#7f838e', h: '#57779e', i: '#70615b', j: '#654d44', k: '#364e74', l: '#31354b', m: '#2a1e27', n: '#141424', o: '#040719', K },
+      '.............K..................' +
+      '...........KKnK.................' +
+      '.........KKhhhhK................' +
+      '........KnhhhhhoKK..............' +
+      '........KnhkkodnonK.............' +
+      '.......KnhklodaaaanK.........KK.' +
+      '.......KkhnogdccaacdK.......KnnK' +
+      '........KKKoigaaackdK......KaaaK' +
+      '..........KcgdcaackdoK.....KaaaK' +
+      '..........KdddodaacgoK....KaacaK' +
+      '.........KKKggcnoooonK....KaacK.' +
+      '.....KKKKaagmgddaaggoK....KadaK.' +
+      '..KKKnnnccadngdilcionK...KadcK..' +
+      '.KnndaaajddadjoddcoldaK..KadcK..' +
+      'KngdijfaaaiggiillmllgcoKKagdK...' +
+      'KgjfffbbffaaiiggggglkioKKagdK...' +
+      'KgjffjbbbbadgecaadeloioKoadoK...' +
+      'KgjjffbbfbadgdaaadamloeoagdK....' +
+      'KgjiffbbbbaeigddcgglkloffgoK....' +
+      'KgiijbbbbfiliiggggglkhgomffoK...' +
+      'KgiijfbbffiommmmfmlnkkklemooK...' +
+      'KgjjjffbffaommjjammlllmlgoKK....' +
+      'KgijjfbfffalconkknelllmmoK......' +
+      'KniiijfeffagdokkhogdamofK.......' +
+      '.KgiiieffcoolokhhokgkdnK........' +
+      '.KogifefclcconkhhooKiaoK........' +
+      '..KoejicoiggKKKmoKKKiioK........' +
+      '...KoddoicKnK..KKKokggK.........' +
+      '....KonogaoK.....KokgoK.........' +
+      '.....KogaioK.....KolgagK........' +
+      '.....KogdnK.......KononoK.......' +
+      '......KKKK.........KKKKK........'
+    ],
+    mage: [{ a: '#fffd93', b: '#ffc44d', c: '#fc8e36', d: '#f26a2c', e: '#e14925', f: '#d0301e', g: '#ac352a', h: '#7d322d', i: '#b81d14', j: '#911616', k: '#6c1a1c', l: '#68060a', m: '#430e15', n: '#400002', o: '#1b040b', K },
+      '................................' +
+      '.........KKKK...................' +
+      '........KooooK............K.....' +
+      '......KKogfegoK..........KhK....' +
+      '.....KokkgggfggK.........KcK....' +
+      '.....KokkokggfggK.......KcK.KK..' +
+      '......KoookggffboK......KdkKccK.' +
+      '.......KKokicccbbnKKKKK.KddkKK..' +
+      '..K.....KdddcciiigegggoKKjdchK..' +
+      '.KhK....KljjjjeddgomnhoKchcbdhK.' +
+      '.KckK.KKkljeegnnnnmmhoKkccbacdhK' +
+      '.KgKmKmmjgdnnnccnommoKKkcbaabddK' +
+      '..KkcohggnnnbnaanoKKK.KicaaabddK' +
+      '..KjcKoooobecaaaaoK...KdcaaaadhK' +
+      '.KKddKKKKKnnaaaabooKKKKlcbaabdhK' +
+      'KkcdcKK.KlfnnaaajelmmndaabdddhK.' +
+      'KicbcdhKondfiijjicnjeblaakhhKK..' +
+      'KdcabchKklncicbclljfebnnKKKK....' +
+      'KdbaabdgjjnkllcllljjfbnoK.......' +
+      'KhcaabdfjjlggifieookjbjoK.......' +
+      '.KhdddlcjjonjjcjjoKKoncoK.......' +
+      '..KKKolggmmkhkgkkoK.KKKK........' +
+      '....KongomkllknlloK.............' +
+      '...KKknomnjgdlfjigoK............' +
+      '..KmjjmmnjgfdjffbijoK...........' +
+      '..KefgkokigcnigflifgK...........' +
+      '..KfnKojgiinodgicbijoK..........' +
+      '..KoK.KciiboeigidnfihK..........' +
+      '...K...KnbnooccbooboK...........' +
+      '......KoknoKKoonoomhoK..........' +
+      '......KogoK..KKKKoohoK..........' +
+      '.......KKK.......KKKK...........'
+    ],
+    healer: [{ a: '#ffffff', b: '#f7ffff', c: '#feffdb', d: '#eff4ec', e: '#fdf2b1', f: '#fad797', g: '#d0d4cc', h: '#eab26c', i: '#b1afa0', j: '#be854d', k: '#7d7c72', l: '#725a44', m: '#4b2f20', n: '#090c19', o: '#030006', K },
+      '............KKKKKKK.............' +
+      '..........KKoooooooKK...........' +
+      '.........KnkdbnbnboinK..........' +
+      '.........KngaaaaaaadkiK.........' +
+      '........KndaaaaaaaaaaaKK........' +
+      '........KaaaaacggcaaaaaoK.......' +
+      '.......KaaaaahechhfgaaagoK......' +
+      '.......KaaaafhhjjhhjaabbnK......' +
+      '......KkaaaijfhjhjhjkdaanoK.....' +
+      '.....KnaaacjhfhhfhhflgaanoK.....' +
+      '.....KnaagijjjceecojligadnK.....' +
+      '.....KnaaglfcacccaaejjgadnK.....' +
+      '.....KnaaljjlofcccooflmannK.....' +
+      '.....KKaaljhlmccccomhflamnK.....' +
+      '....KoaailhfejccccffffkagkK.....' +
+      '....KnaagljfejceeceefjkiaaoK....' +
+      '....KoadiklmcceeccccmlgabmoK....' +
+      '.....KKggakimhhhhhjmliiabKK.....' +
+      '......KkkikilllhhhjlkkklK.......' +
+      '.......KKkgiaaaaamccaikKK.......' +
+      '......KndgakaaagadakkagdnK......' +
+      '......KmgbakaaakgbaikagknK......' +
+      '......KnaikkiibgbdgilledooK.....' +
+      '......KmahmkiidccceilmhjooK.....' +
+      '......KmfhjoaaahaacccmjjooK.....' +
+      '.......KllkaacahaaackmlonK......' +
+      '........KoaaaaahaaaecgoKK.......' +
+      '........KoaacaahaaaffioK........' +
+      '........KoafeachhaaccaoK........' +
+      '........KnmcfachcacaalnK........' +
+      '.........KookocccgikooK.........' +
+      '..........KKKKKKKKKKKK..........'
+    ],
+    boss: [{ a: '#ffffe5', b: '#fffea8', c: '#fdeda4', d: '#f7d88e', e: '#eec376', f: '#dea354', g: '#a59c89', h: '#9a7748', i: '#8a5c27', j: '#724115', k: '#43393c', l: '#401704', m: '#200b07', n: '#05123b', o: '#05010e', K },
+      '................................' +
+      '......KKK......KK......KK.......' +
+      '.....KhhjK....KjkK....KljK......' +
+      '.....KhajK..KKjjckK..KjadK......' +
+      '....KhaadjKKkjebbijKKjiaaiK.....' +
+      '....KmhaahhjjhbbbcjjjjfaclK.....' +
+      '.....KaaaeijibebbffhjiiaajK.....' +
+      '.....KhaafdbbbbbibeddiaaggK.....' +
+      '.....KhaaibffbbbddbiedhackK.....' +
+      '.....KjaaiebbbaaaaeffeiakK......' +
+      '.....KkiaifebbeaabbdeffhK.......' +
+      '......KkjifillbbbbdlffjjK.......' +
+      '.......KjifblllaalllffjkK.......' +
+      '........KjfdfjlllljfffjK........' +
+      '......KKllfdbadjibadeflK........' +
+      '.....KmkaimdelbbfdledlaeKK......' +
+      '.....KmbbcljalbafclalacdhkK.....' +
+      '....KoadfeailmaalaljcfdfdhoK....' +
+      '....KoccebdjlmmmlmmlaaafdooK....' +
+      '.....KoojjlllbabbbbjlmaloKK.....' +
+      '.....KohllkkfbabbddjmmhgonK.....' +
+      '.....KmkddokgccacachmhcfloK.....' +
+      '.....KngcgmkgkhhhhkgomhdgkoK....' +
+      '....KkkghfmmhcdddaglmlfegkkK....' +
+      '...KKngjfgmeijhggjlimmffokgKK...' +
+      '..KnknnofmmaeilgdlfcmmlinnknnK..' +
+      '..KngnnKKnmadilggjfagknKKnggnK..' +
+      '..KngnnKKnkhcconnjefkknKKnggnK..' +
+      '..KngnnKKommbaoKKodjmkoKKnggnK..' +
+      '..KnnnkKKohafooKnoibaooKKknnnK..' +
+      '...KKnK.KodddonKKnmecooK.KnKK...' +
+      '.....K...KKKKKK..KKKKKK...K.....'
+    ],
+    slime: [{ a: '#efffc1', b: '#c6ffa4', c: '#ccff5e', d: '#bdff5a', e: '#a4ff98', f: '#a3ff60', g: '#7efe71', h: '#6af17c', i: '#5cdc72', j: '#3bd582', k: '#34c784', l: '#2aa35c', m: '#137f5b', n: '#106d52', o: '#084f3a', K },
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '...............KKKKKKKK.........' +
+      '..............KnmmmmmmmK........' +
+      '.............KllaaabbcmnK.......' +
+      '............KlaaghbbgcbelKK.....' +
+      '...........KmbaaahhhhhhhbbmK....' +
+      '..........KiaaaaagfddfhhgclnK...' +
+      '.........KobdaaaddddddfhiiblK...' +
+      '.........KiffcddccccccffijfhoK..' +
+      '........KlbfoolddcccboofgjellK..' +
+      '........KmbgoaodddcdomofghkemmK.' +
+      '........KmggenodddddomofghjhbmK.' +
+      '........KmbiffodddddooffhjjjbmK.' +
+      '........KmbjgffilodefdfhhkjjbmK.' +
+      '........KmbjgggoofooffghkkkbbmK.' +
+      '.......KlbbkkkgggfgggghlakkhebK.' +
+      '......KkebjkkkjjjhhhjjkkgekhkelK' +
+      '......KlbbggjjkkkjjjkkkkhhhhbbmK' +
+      '.......KmlbbbbhjjkkjjjkhbbeeimK.' +
+      '........KnnnmbbbeeeeeebbnnnnnK..' +
+      '.........KKKKmmmmmmmmmmnKKKKK...' +
+      '.............KKKKKKKKKKK........'
+    ],
+    skeleton: [{ a: '#fdfae5', b: '#e7d5c5', c: '#cdb19f', d: '#a5a1a2', e: '#ab846e', f: '#af674b', g: '#7d7375', h: '#6f5b57', i: '#8f4133', j: '#653b31', k: '#4e3d3c', l: '#451f19', m: '#28181a', n: '#1c0b14', o: '#160208', K },
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................KK..............' +
+      '..............KKbnKK............' +
+      '.............KdadhddK...........' +
+      '............KbaagadeeK..........' +
+      '...........KhdbdkddgjK..........' +
+      '...........KddbbdbdggKK.........' +
+      '...........KdkbdgoomghnK........' +
+      '.KK........KookgooohknnK........' +
+      'KaaK.......KoflcoioehhK.........' +
+      'KaaaK......KaaaoaoaehgK...KK....' +
+      'KaafcK.....KooaaaelmmnnKKKnnK...' +
+      '.KffcbK.....KKoommcmmbdbbdddgK..' +
+      '..KfedoK.....KaaaaeomgddjfiijhK.' +
+      '...KeccnK....KaalkmokmmciffiihnK' +
+      '....KdgaKKK.KoamobcblodcffjjijhK' +
+      '.....KdddflKoacocaabhodjffddjlnK' +
+      '......KdcfobbeKKobmeandjffggjlnK' +
+      '......KifjacenKKoooomldjfflljjhK' +
+      '.....KnfoaloKK..KlcklkngiiijjhK.' +
+      '......KKKoelK..KifebjljogjjllhK.' +
+      '.........KKoK.KKaifiiiijnggghK..' +
+      '...........K.KaanofffocoKKKKK...' +
+      '.............KacnKoooKoaoK......' +
+      '.............KcgK.KKnKKafnK.....' +
+      '.............KohK...K..KoeoK....' +
+      '............KnjeoK.....KnjeK....' +
+      '...........KoooonK.....KoonK....' +
+      '............KKKKK.......KKK.....'
+    ],
+    golem: [{ a: '#ced1b2', b: '#beb994', c: '#8bcdb8', d: '#a3af8d', e: '#9fa080', f: '#908f72', g: '#808467', h: '#65826e', i: '#6b6c53', j: '#605f4a', k: '#50553f', l: '#3e3f2c', m: '#242312', n: '#10150f', o: '#0b090c', K },
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '..............KKKK..............' +
+      '.............KnnnnK.............' +
+      '............KbaaaaaK............' +
+      '.......KK..KobaaaaeeK..KK.......' +
+      '......KooK.KfbbdeeefoKKomK......' +
+      '.....KaaaaKnhhdbbbhinKKaaaK.....' +
+      '....KabbbgkohccddhchnnlbbaaK....' +
+      '...KoabbbmkohcchghchmilbbbanK...' +
+      '..KndddddmlllhdeeeiimglbbbbenK..' +
+      '..KnedddjobboijjjjjmabljibffoK..' +
+      '...KiiikjkiaaamnmmmdaagokifloK..' +
+      '...KonKKojdaaaahcddcagikonmooK..' +
+      '...KoiiKolbbaaaccdbacdiKjliinK..' +
+      '..KomfikKoibbgecchgbiiKKjggeooK.' +
+      '.KabmlnK.KokgflhhniijiK.KillbaoK' +
+      '.KcbbdjK..KKKokffiKKnK..KibbbhnK' +
+      'KnchbbinK..KkmgffiiknK..KibbdcnK' +
+      'KnchbbinK..KigljjklkKK..KobbfcnK' +
+      'KnchbllK..KnmfemddgkooK.KnibbhcK' +
+      'KogfffioKKkblmgiiglkdfnKogeedjlK' +
+      'KoggflioKofdflojnooidgnKogmkejjK' +
+      'KoggmoioKabmijKKKooigbboKimmfgnK' +
+      '.KokffoKKbdfmnK..KKlmegoKomglnK.' +
+      '..KKKKK.KkgiijK...KkikgoKKKKKK..' +
+      '.......KoblgglK...KiildnK.......' +
+      '.......KobbijkK...KikbdfK.......' +
+      '.......KooooonK...KnnKnnK.......' +
+      '........KKKKKK.....KK.KK........'
+    ],
+    eye: [{ a: '#ffffff', b: '#fffef5', c: '#fee6ee', d: '#f0b3cf', e: '#e77fb1', f: '#be6b99', g: '#c9517c', h: '#a04d76', i: '#b03c6b', j: '#c41f6a', k: '#7d3361', l: '#76194c', m: '#3d0e3a', n: '#3d002a', o: '#1d001f', K },
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '................................' +
+      '........KK............KK........' +
+      '......KKocK..........KooKKK.....' +
+      '....KKeodoK..........KocgooK....' +
+      '...KnlgggK...KKKKKK...KlglenK...' +
+      '..KklhikfK..KladconK..KfiliinK..' +
+      '.KniihllloKKccaaaacdKKoggkigikK.' +
+      '.KgghlhhlhncaaaaaaaadnhligkgggK.' +
+      'KnihhghhllcaaaaaaaaadenlggignfoK' +
+      'KooKnfhnknaaaaejjjaacdmkgggKKnoK' +
+      'KoK.KkKKKlaaajaajjjabdeoKKlK.KK.' +
+      '.K...K..KeaakglmojjjadeK..K.....' +
+      '........KdcaagnmonjjadeK........' +
+      '........KedaajglnggaadeK........' +
+      '........KndcajjgggjaddkK........' +
+      '........KnedaaageaaaeemK........' +
+      '.......KlknedaaaaaadenKkK.......' +
+      '......KokhKneeeedeeefK.K........' +
+      '.......KknKKmfeeeefflkK.........' +
+      '........KKoklKmmKmlKKhhK........' +
+      '.........KhkoKkoKKkK.KhkK.......' +
+      '........KohoKKhhK.KkK.KK........' +
+      '.........KhoKKohlKKhK...........' +
+      '..........KoK.KKnoKoK...........' +
+      '...........K...KhoKK............' +
+      '...............KoK..............' +
+      '................K...............'
+    ],
+    dirt: [{ B: '#6b4423', L: '#8a5a2b', D: '#4a2e16', d: '#3a2210' },
+      'BBBBBBBBBBBBBBBD' +
+      'BLBBBBBBdBBBBBBD' +
+      'BBBBBBBBBBBBLBBD' +
+      'BBBdBBBBBBBBBBBD' +
+      'BBBBBBBLBBBBBBBD' +
+      'BBBBBBBBBBBdBBBD' +
+      'BLBBBBBBBBBBBBBD' +
+      'BBBBBdBBBBBBBBBD' +
+      'BBBBBBBBBLBBBBBD' +
+      'BBBBBBBBBBBBBdBD' +
+      'BBdBBBBBBBBBBBBD' +
+      'BBBBBBLBBBBBBBBD' +
+      'BBBBBBBBBBdBBBBD' +
+      'BLBBBBBBBBBBBBBD' +
+      'BBBBdBBBBBBBLBBD' +
       'DDDDDDDDDDDDDDDD'
-    ]],
-    rock: [{ K, G: '#8b8f98', L: '#c3c7cf', g: '#5d616b' }, [
-      'KKKKKKKKKKKKKKKK',
-      'KGGLLLGGKGGGLLGK',
-      'KGLLLGGGKGGLLGGK',
-      'KGLGGGGgKGGGGGgK',
-      'KGGGGGggKKGGGggK',
-      'KKgggggKGLKKgggK',
-      'KGLKKKKGLLGGKKKK',
-      'KGLLGGKGLGGGGGgK',
-      'KGLGGGKGGGGGGggK',
-      'KGGGGgKGGGGgggKK',
-      'KKgggKKKgggggKGK',
-      'KGKKKGLLKKKKKGLK',
-      'KGLLKGLLLGGGKGGK',
-      'KGLGKGLGGGGgKGgK',
-      'KGGgKGGGGgggKggK',
+    ],
+    rock: [{ K, G: '#8b8f98', L: '#c3c7cf', g: '#5d616b' },
+      'KKKKKKKKKKKKKKKK' +
+      'KGGLLLGGKGGGLLGK' +
+      'KGLLLGGGKGGLLGGK' +
+      'KGLGGGGgKGGGGGgK' +
+      'KGGGGGggKKGGGggK' +
+      'KKgggggKGLKKgggK' +
+      'KGLKKKKGLLGGKKKK' +
+      'KGLLGGKGLGGGGGgK' +
+      'KGLGGGKGGGGGGggK' +
+      'KGGGGgKGGGGgggKK' +
+      'KKgggKKKgggggKGK' +
+      'KGKKKGLLKKKKKGLK' +
+      'KGLLKGLLLGGGKGGK' +
+      'KGLGKGLGGGGgKGgK' +
+      'KGGgKGGGGgggKggK' +
       'KKKKKKKKKKKKKKKK'
-    ]],
-    swamp: [{ T: '#14857a', t: '#0d5f58', L: '#7ff0e0' }, [
-      '................',
-      '................',
-      '................',
-      '....TTTTTT......',
-      '..TTTTtTTTTTT...',
-      '.TTtTTTTTTLTTT..',
-      '.TTTTTTTTTTTTT..',
-      'TTTTLTTTTTTTtTT.',
-      'TTTTTTTTtTTTTTT.',
-      '.TTTTTTTTTTTTT..',
-      '.TTtTTTTLTTTTT..',
-      '..TTTTTTTTTTT...',
-      '....TTTTTTT.....',
-      '................',
-      '................',
+    ],
+    swamp: [{ T: '#14857a', t: '#0d5f58', L: '#7ff0e0' },
+      '................' +
+      '................' +
+      '................' +
+      '....TTTTTT......' +
+      '..TTTTtTTTTTT...' +
+      '.TTtTTTTTTLTTT..' +
+      '.TTTTTTTTTTTTT..' +
+      'TTTTLTTTTTTTtTT.' +
+      'TTTTTTTTtTTTTTT.' +
+      '.TTTTTTTTTTTTT..' +
+      '.TTtTTTTLTTTTT..' +
+      '..TTTTTTTTTTT...' +
+      '....TTTTTTT.....' +
+      '................' +
+      '................' +
       '................'
-    ]],
-    ore: [{ Y: '#ffc93c', W: '#fff3a0', y: '#b8860b' }, [
-      '................',
-      '................',
-      '.....YY.........',
-      '....YWYY....Y...',
-      '....YYYy...YWY..',
-      '.....yy....YYy..',
-      '............y...',
-      '..YY............',
-      '.YWYY...YYY.....',
-      '.YYYy..YWYYY....',
-      '..yy...YYYYy....',
-      '........yyy.....',
-      '................',
-      '................',
-      '................',
+    ],
+    ore: [{ Y: '#ffc93c', W: '#fff3a0', y: '#b8860b' },
+      '................' +
+      '................' +
+      '.....YY.........' +
+      '....YWYY....Y...' +
+      '....YYYy...YWY..' +
+      '.....yy....YYy..' +
+      '............y...' +
+      '..YY............' +
+      '.YWYY...YYY.....' +
+      '.YYYy..YWYYY....' +
+      '..yy...YYYYy....' +
+      '........yyy.....' +
+      '................' +
+      '................' +
+      '................' +
       '................'
-    ]],
-    door: [{ K, S: '#8b8f98', d: '#2a2d36', L: '#c3c7cf' }, [
-      'KKKKKKKKKKKKKKKK',
-      'KSSSSSSSSSSSSSSK',
-      'KSKKKKKKKKKKKKSK',
-      'KSKddddddddddKSK',
-      'KSKddddddddddKSK',
-      'KSKLLLLLLLLLLKSK',
-      'KSKddddddddddKSK',
-      'KSKddddddddddKSK',
-      'KSKLLLLLLLLLLKSK',
-      'KSKddddddddddKSK',
-      'KSKddddddddddKSK',
-      'KSKLLLLLLLLLLKSK',
-      'KSKddddddddddKSK',
-      'KSKddddddddddKSK',
-      'KSKLLLLLLLLLLKSK',
+    ],
+    door: [{ K, S: '#8b8f98', d: '#2a2d36', L: '#c3c7cf' },
+      'KKKKKKKKKKKKKKKK' +
+      'KSSSSSSSSSSSSSSK' +
+      'KSKKKKKKKKKKKKSK' +
+      'KSKddddddddddKSK' +
+      'KSKddddddddddKSK' +
+      'KSKLLLLLLLLLLKSK' +
+      'KSKddddddddddKSK' +
+      'KSKddddddddddKSK' +
+      'KSKLLLLLLLLLLKSK' +
+      'KSKddddddddddKSK' +
+      'KSKddddddddddKSK' +
+      'KSKLLLLLLLLLLKSK' +
+      'KSKddddddddddKSK' +
+      'KSKddddddddddKSK' +
+      'KSKLLLLLLLLLLKSK' +
       'KSKKKKKKKKKKKKSK'
-    ]],
-    nest: [{ W: '#f2ecd8', s: '#8a6410', S: '#d9a630' }, [
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '................',
-      '....WW....WW....',
-      '...WWWW..WWWW...',
-      '.s.WWWW..WWWW.s.',
-      'ssSssSssSssSsSss',
+    ],
+    nest: [{ W: '#f2ecd8', s: '#8a6410', S: '#d9a630' },
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '................' +
+      '....WW....WW....' +
+      '...WWWW..WWWW...' +
+      '.s.WWWW..WWWW.s.' +
+      'ssSssSssSssSsSss' +
       'sSssSssSssSssSsS'
-    ]],
-    ambush_master: [{ K, W: '#e8eef7', Y: '#ffc93c', B: '#8a5a2b' }, [
-      '................',
-      '.............WW.',
-      '............WWK.',
-      '...........WWK..',
-      '..........WWK...',
-      '.........WWK....',
-      '........WWK.....',
-      '.......WWK......',
-      '..Y...WWK.......',
-      '..YY.WWK........',
-      '...YYYK.........',
-      '....YYY.........',
-      '...BBKYY........',
-      '..BBK..Y........',
-      '.BBK............',
+    ],
+    ambush_master: [{ K, W: '#e8eef7', Y: '#ffc93c', B: '#8a5a2b' },
+      '................' +
+      '.............WW.' +
+      '............WWK.' +
+      '...........WWK..' +
+      '..........WWK...' +
+      '.........WWK....' +
+      '........WWK.....' +
+      '.......WWK......' +
+      '..Y...WWK.......' +
+      '..YY.WWK........' +
+      '...YYYK.........' +
+      '....YYY.........' +
+      '...BBKYY........' +
+      '..BBK..Y........' +
+      '.BBK............' +
       '................'
-    ]],
-    mana_surge: [{ P: '#c084fc', W: '#f3e8ff' }, [
-      '................',
-      '.........WPPP...',
-      '........WPPP....',
-      '.......WPPP.....',
-      '......WPPP......',
-      '.....WPPPPPP....',
-      '....WPPPPPP.....',
-      '........WPP.....',
-      '.......WPP......',
-      '......WPP.......',
-      '.....WPP........',
-      '....WPP.........',
-      '....PP..........',
-      '...PP...........',
-      '...P............',
+    ],
+    mana_surge: [{ P: '#c084fc', W: '#f3e8ff' },
+      '................' +
+      '.........WPPP...' +
+      '........WPPP....' +
+      '.......WPPP.....' +
+      '......WPPP......' +
+      '.....WPPPPPP....' +
+      '....WPPPPPP.....' +
+      '........WPP.....' +
+      '.......WPP......' +
+      '......WPP.......' +
+      '.....WPP........' +
+      '....WPP.........' +
+      '....PP..........' +
+      '...PP...........' +
+      '...P............' +
       '................'
-    ]],
-    toxic_spore: [{ G: '#3fbf4f', L: '#b6f36b', W: '#ffffff' }, [
-      '................',
-      '.......G........',
-      '..G....G....G...',
-      '...G..GGG..G....',
-      '....GGLLLGG.....',
-      '....GLLLLLG.....',
-      '...GGLLWLLGG....',
-      '.GGGLLWWWLLGGG..',
-      '...GGLLWLLGG....',
-      '....GLLLLLG.....',
-      '....GGLLLGG.....',
-      '...G..GGG..G....',
-      '..G....G....G...',
-      '.......G........',
-      '................',
+    ],
+    toxic_spore: [{ G: '#3fbf4f', L: '#b6f36b', W: '#ffffff' },
+      '................' +
+      '.......G........' +
+      '..G....G....G...' +
+      '...G..GGG..G....' +
+      '....GGLLLGG.....' +
+      '....GLLLLLG.....' +
+      '...GGLLWLLGG....' +
+      '.GGGLLWWWLLGGG..' +
+      '...GGLLWLLGG....' +
+      '....GLLLLLG.....' +
+      '....GGLLLGG.....' +
+      '...G..GGG..G....' +
+      '..G....G....G...' +
+      '.......G........' +
+      '................' +
       '................'
-    ]],
-    fertile_nest: [{ W: '#f2ecd8', w: '#ffffff', d: '#b9ad8c', s: '#8a6410', S: '#d9a630' }, [
-      '................',
-      '......WWWW......',
-      '.....WWWWWW.....',
-      '....WWwWWWWW....',
-      '....WwWWWWWW....',
-      '...WWWWWWWWWW...',
-      '...WWWWWWWWWW...',
-      '...WWWWWWWWWd...',
-      '....WWWWWWdd....',
-      '.s..WWWWWddd..s.',
-      'sSs..dddddd..sSs',
-      'SsSssSsSsSssSsSs',
-      'sSsSsSsSsSsSsSsS',
-      '.sSsSsSsSsSsSsS.',
-      '..ssssssssssss..',
+    ],
+    fertile_nest: [{ W: '#f2ecd8', w: '#ffffff', d: '#b9ad8c', s: '#8a6410', S: '#d9a630' },
+      '................' +
+      '......WWWW......' +
+      '.....WWWWWW.....' +
+      '....WWwWWWWW....' +
+      '....WwWWWWWW....' +
+      '...WWWWWWWWWW...' +
+      '...WWWWWWWWWW...' +
+      '...WWWWWWWWWd...' +
+      '....WWWWWWdd....' +
+      '.s..WWWWWddd..s.' +
+      'sSs..dddddd..sSs' +
+      'SsSssSsSsSssSsSs' +
+      'sSsSsSsSsSsSsSsS' +
+      '.sSsSsSsSsSsSsS.' +
+      '..ssssssssssss..' +
       '................'
-    ]],
-    gluttony: [{ K, R: '#e8324f', W: '#ffffff', M: '#7a0b1c' }, [
-      '................',
-      '................',
-      '..RRRRRRRRRRRR..',
-      '.RRWRRWRRWRRWRR.',
-      '.RWWWRWWWRWWWRR.',
-      '.RKWKKKWKKKWKKR.',
-      '.RKKKKKKKKKKKKR.',
-      '.RKKKKMMMMKKKKR.',
-      '.RKKKMMMMMMKKKR.',
-      '.RKKWKKMMKKWKKR.',
-      '.RKWWWKKKKWWWKR.',
-      '.RRWRRWRRWRRWRR.',
-      '..RRRRRRRRRRRR..',
-      '................',
-      '................',
+    ],
+    gluttony: [{ K, R: '#e8324f', W: '#ffffff', M: '#7a0b1c' },
+      '................' +
+      '................' +
+      '..RRRRRRRRRRRR..' +
+      '.RRWRRWRRWRRWRR.' +
+      '.RWWWRWWWRWWWRR.' +
+      '.RKWKKKWKKKWKKR.' +
+      '.RKKKKKKKKKKKKR.' +
+      '.RKKKKMMMMKKKKR.' +
+      '.RKKKMMMMMMKKKR.' +
+      '.RKKWKKMMKKWKKR.' +
+      '.RKWWWKKKKWWWKR.' +
+      '.RRWRRWRRWRRWRR.' +
+      '..RRRRRRRRRRRR..' +
+      '................' +
+      '................' +
       '................'
-    ]],
-    harvest: [{ G: '#4fd060', L: '#d4ffb0', D: '#1f8a3a', B: '#6b4423', b: '#4a2e16' }, [
-      '................',
-      '................',
-      '....GG....GG....',
-      '...GGGG..GGGG...',
-      '...GLGGGGGGLG...',
-      '....GGGGGGGG....',
-      '.....GGDDGG.....',
-      '.......DD.......',
-      '.......DD.......',
-      '.......DD.......',
-      '..BBBBBDDBBBBB..',
-      '.BBbBBBBBBBbBBB.',
-      '.BBBBBbBBBBBBBB.',
-      '..BBBBBBBBbBBB..',
-      '................',
+    ],
+    harvest: [{ G: '#4fd060', L: '#d4ffb0', D: '#1f8a3a', B: '#6b4423', b: '#4a2e16' },
+      '................' +
+      '................' +
+      '....GG....GG....' +
+      '...GGGG..GGGG...' +
+      '...GLGGGGGGLG...' +
+      '....GGGGGGGG....' +
+      '.....GGDDGG.....' +
+      '.......DD.......' +
+      '.......DD.......' +
+      '.......DD.......' +
+      '..BBBBBDDBBBBB..' +
+      '.BBbBBBBBBBbBBB.' +
+      '.BBBBBbBBBBBBBB.' +
+      '..BBBBBBBBbBBB..' +
+      '................' +
       '................'
-    ]],
-    golden_pick: [{ Y: '#ffc93c', W: '#fff3a0', B: '#8a5a2b' }, [
-      '................',
-      '...YYYYYYY......',
-      '..YYWWYYYYYY....',
-      '.YY....YYYYYY...',
-      '.Y.......BYYYY..',
-      '........BBBYYY..',
-      '.......BBB.YYY..',
-      '......BBB...YY..',
-      '.....BBB....YY..',
-      '....BBB......Y..',
-      '...BBB..........',
-      '..BBB...........',
-      '.BBB............',
-      '.BB.............',
-      '................',
+    ],
+    golden_pick: [{ Y: '#ffc93c', W: '#fff3a0', B: '#8a5a2b' },
+      '................' +
+      '...YYYYYYY......' +
+      '..YYWWYYYYYY....' +
+      '.YY....YYYYYY...' +
+      '.Y.......BYYYY..' +
+      '........BBBYYY..' +
+      '.......BBB.YYY..' +
+      '......BBB...YY..' +
+      '.....BBB....YY..' +
+      '....BBB......Y..' +
+      '...BBB..........' +
+      '..BBB...........' +
+      '.BBB............' +
+      '.BB.............' +
+      '................' +
       '................'
-    ]],
-    sticky_swamp: [{ T: '#2dd4bf', t: '#0d7a70', L: '#c8fff5' }, [
-      '................',
-      '.......T........',
-      '.......T........',
-      '......TTT.......',
-      '......TTT.......',
-      '.....TTTTT......',
-      '.....TLTTT......',
-      '....TTLTTTT.....',
-      '....TLTTTTT.....',
-      '...TTLTTTTTT....',
-      '...TTTTTTTTT....',
-      '...TTTTTTTTt....',
-      '....TTTTTtt.....',
-      '.....TTttt......',
-      '................',
+    ],
+    sticky_swamp: [{ T: '#2dd4bf', t: '#0d7a70', L: '#c8fff5' },
+      '................' +
+      '.......T........' +
+      '.......T........' +
+      '......TTT.......' +
+      '......TTT.......' +
+      '.....TTTTT......' +
+      '.....TLTTT......' +
+      '....TTLTTTT.....' +
+      '....TLTTTTT.....' +
+      '...TTLTTTTTT....' +
+      '...TTTTTTTTT....' +
+      '...TTTTTTTTt....' +
+      '....TTTTTtt.....' +
+      '.....TTttt......' +
+      '................' +
       '................'
-    ]],
-    cave: [{ K, S: '#6f6f7a', L: '#9a9aa6', G: '#2f8f3a' }, [
-      '................',
-      '.....GGGGGG.....',
-      '...GGSSSSSSGG...',
-      '..GSSSSSSSSSSG..',
-      '.GSSLSSSSSSLSSG.',
-      '.SSSSKKKKKKSSSS.',
-      'GSSSKKKKKKKKSSSG',
-      'SSLKKKKKKKKKKSSS',
-      'SSSKKKKKKKKKKLSS',
-      'SSKKKKKKKKKKKKSS',
-      'SSKKKKKKKKKKKKSS',
-      'SLKKKKKKKKKKKKSS',
-      'SSKKKKKKKKKKKKLS',
-      'SSKKKKKKKKKKKKSS',
-      'SSKKKKKKKKKKKKSS',
+    ],
+    cave: [{ K, S: '#6f6f7a', L: '#9a9aa6', G: '#2f8f3a' },
+      '................' +
+      '.....GGGGGG.....' +
+      '...GGSSSSSSGG...' +
+      '..GSSSSSSSSSSG..' +
+      '.GSSLSSSSSSLSSG.' +
+      '.SSSSKKKKKKSSSS.' +
+      'GSSSKKKKKKKKSSSG' +
+      'SSLKKKKKKKKKKSSS' +
+      'SSSKKKKKKKKKKLSS' +
+      'SSKKKKKKKKKKKKSS' +
+      'SSKKKKKKKKKKKKSS' +
+      'SLKKKKKKKKKKKKSS' +
+      'SSKKKKKKKKKKKKLS' +
+      'SSKKKKKKKKKKKKSS' +
+      'SSKKKKKKKKKKKKSS' +
       'SSKKKKKKKKKKKKSS'
-    ]],
-    tree: [{ G: '#1f6a3a', D: '#124a26', L: '#3f9a55', B: '#4a2e16' }, [
-      '.......D........',
-      '......DGD.......',
-      '......GGG.......',
-      '.....DGGGD......',
-      '.....GGLGG......',
-      '....DGGGGGD.....',
-      '....GGGLGGG.....',
-      '...DGGGGGGGD....',
-      '...GGLGGGGGG....',
-      '..DGGGGGGLGGD...',
-      '..GGGGGGGGGGG...',
-      '.DGGGLGGGGGGGD..',
-      '.......BB.......',
-      '.......BB.......',
-      '.......BB.......',
+    ],
+    tree: [{ G: '#1f6a3a', D: '#124a26', L: '#3f9a55', B: '#4a2e16' },
+      '.......D........' +
+      '......DGD.......' +
+      '......GGG.......' +
+      '.....DGGGD......' +
+      '.....GGLGG......' +
+      '....DGGGGGD.....' +
+      '....GGGLGGG.....' +
+      '...DGGGGGGGD....' +
+      '...GGLGGGGGG....' +
+      '..DGGGGGGLGGD...' +
+      '..GGGGGGGGGGG...' +
+      '.DGGGLGGGGGGGD..' +
+      '.......BB.......' +
+      '.......BB.......' +
+      '.......BB.......' +
       '.......BB.......'
-    ]]
+    ]
   };
 
   // 스프라이트를 작은 캔버스로 미리 그려 두고, 그릴 때 확대만 한다 (마왕만 24×24)
   const SPRITES = {};
   const ICONS = {}; // HTML <img>용 data URL
   for (const key in SPRITE_DATA) {
-    const [pal, rows] = SPRITE_DATA[key];
-    const n = rows.length;
+    const [pal, data] = SPRITE_DATA[key];
+    const n = Math.sqrt(data.length); // 정사각형 그림을 한 줄로 이어 붙인 문자열
     const cv = document.createElement('canvas');
     cv.width = cv.height = n;
     const g = cv.getContext('2d');
-    rows.forEach((row, y) => {
-      for (let x = 0; x < n; x++) {
-        if (row[x] === '.') continue;
-        g.fillStyle = pal[row[x]];
-        g.fillRect(x, y, 1, 1);
-      }
-    });
+    for (let i = 0; i < data.length; i++) {
+      if (data[i] === '.') continue;
+      g.fillStyle = pal[data[i]];
+      g.fillRect(i % n, Math.floor(i / n), 1, 1);
+    }
     SPRITES[key] = cv;
     ICONS[key] = cv.toDataURL();
 
@@ -2827,7 +2977,8 @@
     const frac = fighting ? Math.max(0, Math.min(1, state.spawnTimer / state.spawnGap)) : 1.8;
     for (let i = queue.length - 1; i >= 0; i--) {
       const bob = fighting && (Math.floor(state.time * 6) + i) % 2 ? 0.05 : 0;
-      drawSprite(queue[i], ex + 0.5 + dir * (i + frac) * 0.8, -0.72 - bob, queue[i] === 'boss' ? 1 : 0.85);
+      const sc = queue[i] === 'boss' ? 1.3 : 1.05;
+      drawSprite(queue[i], ex + 0.5 + dir * (i + frac) * 0.8, -0.3 - sc / 2 - bob, sc);
     }
   }
 
@@ -2922,24 +3073,24 @@
       if (m.hp <= 0) {
         if (m.down > 0) {
           ctx.globalAlpha = 0.35;
-          drawSprite(m.kind, m.x, m.y + 0.15, 0.7);
+          drawSprite(m.kind, m.x, m.y + 0.15, 0.8);
           ctx.globalAlpha = 1;
         }
         continue;
       }
-      drawSprite(m.kind, m.x, m.y, 0.9, m);
+      drawSprite(m.kind, m.x, m.y, m.kind === 'golem' ? 1.25 : 1.05, m);
       if (m.hp < m.maxHp) {
         drawHpBar(m.x, m.y - 0.5, m.hp / m.maxHp, '#4ade80');
       }
     }
 
     // 4) 마왕 (다른 캐릭터보다 1.5배 크게, 발이 칸 바닥에 닿도록)
-    drawSprite('core', state.core.x + 0.5, state.core.y + 0.25, 1.5);
+    drawSprite('core', state.core.x + 0.5, state.core.y + 0.2, 1.7);
 
     // 5) 용사 렌더링 (방패 올리기 · 기절 표시 포함)
     for (let i = 0; i < state.heroes.length; i++) {
       const h = state.heroes[i];
-      drawSprite(h.kind, h.x, h.y, h.kind === 'boss' ? 1.1 : 0.9, h);
+      drawSprite(h.kind, h.x, h.y, h.kind === 'boss' ? 1.35 : 1.1, h);
       drawHpBar(h.x, h.y - 0.52, h.hp / h.maxHp, '#f87171');
       if (h.guard > 0) {
         ctx.strokeStyle = '#7dd3fc';
@@ -3168,6 +3319,8 @@
   function drawTitle(t) {
     if (!logoCv) buildLogo();
     const g = titleCtx;
+    g.setTransform(2, 0, 0, 2, 0, 0); // 160x120 좌표계를 2배로 그린다 (32x32 캐릭터가 1:1로 찍힌다)
+    g.imageSmoothingEnabled = false;
     g.fillStyle = '#000';
     g.fillRect(0, 0, 160, 120);
     g.drawImage(logoCv, 0, 0);

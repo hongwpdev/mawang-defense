@@ -457,3 +457,11 @@ tree: { name:'나무', pal:{G:'#1f6a3a',D:'#124a26',L:'#3f9a55',B:'#4a2e16'}, ro
 '.......BB.......',
 '.......BB.......']},
 };
+
+// 캐릭터(용사 5 · 몬스터 4 · 마왕)는 시안 이미지에서 변환한 32x32 도트로 덮어쓴다.
+// 다시 만들려면: python3 tools/img2sprite.py  (위의 손으로 그린 캐릭터는 옛 버전)
+const ref = require('./ref-sprites.json');
+for (const k in ref) {
+  ref[k].pal = Object.fromEntries(Object.entries(ref[k].pal).map(([c, v]) => [c, c === 'K' ? K : v]));
+  module.exports[k] = ref[k];
+}
