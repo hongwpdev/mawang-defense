@@ -92,6 +92,7 @@
   .b-diff.normal { color: var(--yellow); }
   .b-diff.hard { color: var(--red); }
   .b-hp { color: var(--red); letter-spacing: 1px; }
+  #victory-desc, #over-desc { white-space: pre-line; } /* 문구 속 줄바꿈(\n)을 그대로 보여 준다 */
   #ui-king { width: 22px; height: 22px; margin-right: 6px; cursor: pointer; }
   .forms { padding-top: 4px; border-top: 1px solid #333; font-size: 11px; color: #666; }
   .forms span { cursor: pointer; }
@@ -2359,7 +2360,7 @@
         if (state.coreHp <= 0) {
           state.phase = 'gameover';
           updateRecord();
-          overDesc.textContent = `웨이브 ${state.wave}에서 패배했습니다. 최종 점수: ${state.score}점 (최고 웨이브: ${saveData.bestWave})`;
+          overDesc.textContent = `웨이브 ${state.wave}에서 패배했습니다.\n최종 점수: ${state.score}점 (최고 웨이브: ${saveData.bestWave})`;
           modalOver.classList.add('show');
           sfx('over');
           updateHud();
@@ -2532,7 +2533,7 @@
           persistSave();
 
           const totalPerks = Object.values(state.perks).reduce((a, b) => a + b, 0);
-          victoryDesc.textContent = `[${diff.name}] 10웨이브 최종 용사 파티를 격파했습니다! 최종 점수: ${state.score}점 · 보유 특성: ${totalPerks}개.`;
+          victoryDesc.textContent = `[${diff.name}] 10웨이브 최종 용사 파티를 격파했습니다!\n최종 점수: ${state.score}점 · 보유 특성: ${totalPerks}개.`;
 
           if (diff.next) {
             const nextDiff = DIFF_DEFS[diff.next];
