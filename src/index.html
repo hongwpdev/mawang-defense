@@ -389,7 +389,7 @@
       <div class="card">
         <strong style="color:#c084fc">5. 10웨이브 완주 & 3택 변이 카드</strong>
         쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요.<br>
-        매 웨이브 클리어 시 <strong>곡괭이 +5</strong>와 함께 <strong>3택 변이 카드</strong>를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
+        매 웨이브 클리어 시 <strong>곡괭이 +5</strong>와 함께 <strong>변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
       </div>
     </div>
     <div id="tab-perks" class="card-list" style="display:none;"></div>
@@ -1196,9 +1196,14 @@
       hpGrow: 0.12,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.09,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
+      // 난이도별 규칙: heal 2=웨이브마다 / 1=보스 웨이브만 / 0=없음, forecast 2=구성+추천 진형 / 1=구성 / 0=인원수만
+      heal: 2,
+      forecast: 2,
+      perkChoices: 3,
+      scoreMult: 1,
       next: 'normal',
       unlockText: '',
-      desc: '여유로운 곡괭이(12개)와 완만한 용사 스탯. 클리어 시 [중] 해금.'
+      desc: '힐러 없음 · 보스는 마지막에만 · 웨이브마다 마왕 체력 회복 · 추천 진형 안내. 클리어 시 [중] 해금.'
     },
     normal: {
       id: 'normal',
@@ -1214,9 +1219,13 @@
       hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.15,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
+      heal: 1,
+      forecast: 1,
+      perkChoices: 3,
+      scoreMult: 1,
       next: 'hard',
       unlockText: '[하] 난이도 10웨이브 클리어 시 해금',
-      desc: '표준 밸런스. 변이 카드와 지형 시너지가 빛나는 난이도. 클리어 시 [상] 해금.'
+      desc: '표준 규칙. 예고된 용사 구성을 보고 상성과 진형을 맞추세요. 클리어 시 [상] 해금.'
     },
     hard: {
       id: 'hard',
@@ -1232,9 +1241,13 @@
       hpGrow: 0.26,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.18,  // 웨이브마다 용사 공격력이 늘어나는 폭
       maxMon: 28,
+      heal: 0,
+      forecast: 0,
+      perkChoices: 2,
+      scoreMult: 2,
       next: null,
       unlockText: '[중] 난이도 10웨이브 클리어 시 해금',
-      desc: '마왕 체력 4 · 강화된 용사 파티 · 빠듯한 자원. 최고 난이도 도전!'
+      desc: '기사가 아군을 엄호 · 3웨이브부터 힐러 · 7웨이브 중간 보스 · 예고는 인원수만 · 카드 2택 · 체력 회복 없음 · 점수 2배.'
     }
   };
 
@@ -1773,6 +1786,14 @@
 
   // 용사가 받는 피해 (방패 올리기 경감 · 피격 번쩍임 · 숫자 표시)
   function hurtHero(h, dmg, label, color) {
+    // 상 난이도: 곁(1.5칸)에 방패 기사가 살아 있으면 기사가 피해를 대신 받는다
+    if (state.difficulty === 'hard' && h.kind !== 'knight') {
+      const cover = state.heroes.find(o => o.kind === 'knight' && o.hp > 0 && Math.hypot(o.x - h.x, o.y - h.y) <= 1.5);
+      if (cover) {
+        h = cover;
+        label = '엄호! ';
+      }
+    }
     if (h.guard > 0) dmg = Math.max(1, Math.round(dmg * 0.4));
     h.hp -= dmg;
     h.flash = 0.1;
@@ -2195,7 +2216,21 @@
   /* =========================================================
    * 8. 웨이브 생성 & 예고 (10웨이브 완주 + 무한 모드)
    * ========================================================= */
+  // 난이도별 용사 구성. 하: 힐러 없음 · 보스는 10웨이브만 / 상: 3웨이브부터 힐러 · 7웨이브 중간 보스 · 기사가 선두
   function buildWaveList(waveNum) {
+    const list = baseWaveList(waveNum);
+    if (state.difficulty === 'easy') {
+      return list.map(k => k === 'healer' ? 'novice' : k === 'boss' && waveNum < 10 ? 'knight' : k);
+    }
+    if (state.difficulty === 'hard') {
+      if (waveNum === 3 || waveNum === 4) list[0] = 'healer';
+      if (waveNum === 7) list.push('boss');
+      list.sort((a, b) => (b === 'knight') - (a === 'knight'));
+    }
+    return list;
+  }
+
+  function baseWaveList(waveNum) {
     if (waveNum === 1) return ['novice', 'novice'];
     if (waveNum === 2) return ['novice', 'novice', 'novice'];
     if (waveNum === 3) return ['novice', 'novice', 'novice', 'knight'];
@@ -2226,16 +2261,18 @@
       counts[list[i]] = (counts[list[i]] || 0) + 1;
     }
     const summary = Object.keys(counts).map(k => `${HERO_DEFS[k].name} x${counts[k]}`).join(', ');
-    let tip = '슬라임으로 막고 주변 흙을 비옥하게 키워보세요';
-    if (state.wave === 1) tip = '농사 구간! 슬라임 2~3마리면 거뜬히 막고 흙을 키울 수 있어요';
-    else if (state.wave === 2) tip = '비옥해진 흙을 파내 첫 해골 병사/눈알을 뽑아보세요';
-    else if (state.wave === 10) tip = '최종 용사 파티! 모은 변이 카드 시너지로 총력전!';
-    else if (counts.boss) tip = '보스 용사 등장! 골렘으로 버티고 점액 늪으로 늦추세요';
-    else if (counts.healer) tip = '치유 사제부터! 마법 눈알이 저격하면 2배 피해';
-    else if (counts.mage) tip = '화염 술사 주의! 불에 강한 해골 병사와 눈알로 대응';
-    else if (counts.knight) tip = '방패 기사는 투사체 저항! 갑옷을 녹이는 슬라임이 유리';
-
-    state.forecastText = `W${state.wave} 예고: ${summary} · ${tip}`;
+    const level = DIFF_DEFS[state.difficulty].forecast;
+    // 하: 구성 + 추천 진형, 중: 구성만, 상: 인원수만
+    let tip = '';
+    if (level === 2) {
+      if (state.wave === 1) tip = '흙을 파서 슬라임 2~3마리로 막아 보세요';
+      else if (state.wave === 2) tip = '용사가 쓰러진 자리의 비옥한 흙을 파면 해골 병사가 태어납니다';
+      else if (counts.boss) tip = '추천 진형: 수호 석상(골렘 2+)으로 버티기';
+      else if (counts.mage) tip = '추천 진형: 망자의 군단(해골 4+) · 해골은 화염에 강합니다';
+      else if (counts.knight) tip = '추천 진형: 점액 바다(슬라임 6+) · 슬라임은 기사 갑옷을 녹입니다';
+      else tip = '슬라임으로 막고 주변 흙을 비옥하게 키워보세요';
+    }
+    state.forecastText = level ? `W${state.wave} 예고: ${summary}${tip && ' · ' + tip}` : `W${state.wave} 예고: 용사 ${list.length}명 · 구성은 알 수 없습니다`;
     if (state.phase === 'prep') {
       uiInfo.textContent = state.forecastText;
     }
@@ -2535,7 +2572,7 @@
         const hx = Math.floor(h.x);
         const hy = Math.floor(h.y);
         enrichAround(hx, hy, hd.nutDrop + harvestLv, hd.manaDrop + harvestLv);
-        state.score += h.kind === 'boss' ? 250 : 40 + state.wave * 8;
+        state.score += (h.kind === 'boss' ? 250 : 40 + state.wave * 8) * DIFF_DEFS[state.difficulty].scoreMult;
         addParticles(h.x, h.y, '#fbbf24', 12);
         addPopup(h.x, h.y - 0.3, '격퇴!', '#fde047');
         sfx('kill');
@@ -2810,15 +2847,15 @@
       if (state.phase === 'wave' && state.spawnQueue.length === 0 && state.heroes.length === 0) {
         const clearedWave = state.wave;
         const diff = DIFF_DEFS[state.difficulty];
-        const bonus = clearedWave * 60 + state.mazeLength * 5;
+        const bonus = (clearedWave * 60 + state.mazeLength * 5) * diff.scoreMult;
         const pickGain = diff.wavePick + getPerkLevel('golden_pick') * 2 + (clearedWave % 5 === 0 ? 2 : 0);
         state.score += bonus;
         state.pickaxes += pickGain;
 
         let healTxt = '';
-        if (clearedWave % 5 === 0 && state.coreHp < state.maxCoreHp) {
+        if ((diff.heal === 2 || diff.heal === 1 && clearedWave % 5 === 0) && state.coreHp < state.maxCoreHp) {
           state.coreHp++;
-          healTxt = ' · 보스 격파 마왕 체력 +1!';
+          healTxt = ' · 마왕 체력 +1';
         }
 
         state.wave++;
@@ -2877,7 +2914,7 @@
       pool[i] = pool[j];
       pool[j] = tmp;
     }
-    const choices = pool.slice(0, 3);
+    const choices = pool.slice(0, DIFF_DEFS[state.difficulty].perkChoices);
 
     perkSubtitle.textContent = `W${clearedWave} 클리어! (곡괭이 +${pickGain}${healTxt}) — 변이 카드 1장을 고르세요.`;
     perkChoicesEl.innerHTML = '';
@@ -2978,6 +3015,13 @@
     for (let i = queue.length - 1; i >= 0; i--) {
       const bob = fighting && (Math.floor(state.time * 6) + i) % 2 ? 0.05 : 0;
       const sc = queue[i] === 'boss' ? 1.3 : 1.05;
+      if (!fighting && !DIFF_DEFS[state.difficulty].forecast) {
+        // 상 난이도: 준비 중에는 누가 오는지 알 수 없게 흐릿한 그림자로만
+        ctx.globalAlpha = 0.3;
+        drawSprite('noviceW', ex + 0.5 + dir * (i + frac) * 0.8, -0.825, 1.05);
+        ctx.globalAlpha = 1;
+        continue;
+      }
       drawSprite(queue[i], ex + 0.5 + dir * (i + frac) * 0.8, -0.3 - sc / 2 - bob, sc);
     }
   }
