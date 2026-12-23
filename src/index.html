@@ -62,7 +62,8 @@
     color: var(--yellow);
     text-shadow: 2px 2px 0 #a00018;
   }
-  .app-title span { font-size: 11px; color: var(--muted); }
+  .app-title span { margin-left: auto; margin-right: 10px; font-size: 11px; color: var(--muted); }
+  #btn-sound { padding: 2px 6px; border-width: 1px; box-shadow: none; font-size: 11px; }
 
   /* 창틀: 검은 바탕에 흰 테두리 (고전 RPG 대화창) */
   .hud, .canvas-wrap, .modal { background: #000; border: 2px solid #fff; }
@@ -91,6 +92,9 @@
   .b-diff.normal { color: var(--yellow); }
   .b-diff.hard { color: var(--red); }
   .b-hp { color: var(--red); letter-spacing: 1px; }
+  .forms { padding-top: 4px; border-top: 1px solid #333; font-size: 11px; color: #666; }
+  .forms span { cursor: pointer; }
+  .forms .on { color: var(--yellow); }
 
   /* 안내 / 예고 바 (두 줄까지) */
   .info-bar {
@@ -273,7 +277,8 @@
     color: #ffd000;
   }
   #btn-main-start span { animation: blink 1s steps(1) infinite; }
-  #btn-main-codex { border: 0; box-shadow: none; padding: 6px; font-size: 13px; text-decoration: underline; }
+  #btn-main-codex, #btn-main-sound { border: 0; box-shadow: none; padding: 6px; font-size: 13px; text-decoration: underline; }
+  #btn-main-sound { margin-top: -12px; color: #888; }
   .t-foot { margin-top: auto; font-size: 11px; letter-spacing: 1px; color: #666; }
   @keyframes blink { 65% { opacity: 0; } }
 </style>
@@ -292,6 +297,7 @@
     <p id="main-desc"></p>
     <button id="btn-main-start"><span>PRESS START</span></button>
     <button id="btn-main-codex">도감 / 규칙</button>
+    <button id="btn-main-sound">SOUND ON</button>
     <div class="t-foot" id="t-foot">© 2026 MAWANG DEFENSE</div>
   </div>
 </div>
@@ -301,6 +307,7 @@
   <div class="app-title">
     <h1>마왕, 절대 지켜!</h1>
     <span id="ui-status-tag">준비 중</span>
+    <button id="btn-sound">♪ ON</button>
   </div>
 
   <!-- 상단 HUD -->
@@ -323,6 +330,8 @@
         <span id="ui-perk-count" style="color:var(--purple)">특성 0</span>
       </span>
     </div>
+    <!-- 진형 보너스: 켜지면 노랗게 -->
+    <div class="hud-row forms" id="ui-forms"></div>
   </div>
 
   <!-- 통합 예고 / 타일 정보 바 -->
@@ -369,7 +378,16 @@
         • <strong>곡괭이 광맥 (◆)</strong>: 굴착 시 곡괭이 +3 획득
       </div>
       <div class="card">
-        <strong style="color:#c084fc">4. 10웨이브 완주 & 3택 변이 카드</strong>
+        <strong style="color:#ffd000">4. 진형 보너스 (몬스터 조합)</strong>
+        몬스터를 조건만큼 모으면 켜지고, 상단 정보창에서 노랗게 표시됩니다.<br>
+        • <strong>점액 바다</strong>: 슬라임 6+ · 용사 이동속도 -15%<br>
+        • <strong>망자의 군단</strong>: 해골 병사 4+ · 체력 100%로 되살아남<br>
+        • <strong>수호 석상</strong>: 골렘 2+ · 골렘 곁 몬스터 피해 -30%<br>
+        • <strong>감시탑</strong>: 마법 눈알 3+ · 눈알 사거리 +1<br>
+        • <strong>균형 잡힌 던전</strong>: 4종 모두 보유 · 공격력 +15%
+      </div>
+      <div class="card">
+        <strong style="color:#c084fc">5. 10웨이브 완주 & 3택 변이 카드</strong>
         쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요.<br>
         매 웨이브 클리어 시 <strong>곡괭이 +5</strong>와 함께 <strong>3택 변이 카드</strong>를 골라 나만의 던전 빌드를 완성하고, <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
       </div>
@@ -976,6 +994,15 @@
     boss:   { name: '보스 용사', hp: 220, atk: 15, speed: 0.78, atkCd: 1.1,  range: 1.0, nutDrop: 3, manaDrop: 3, aoe: true, skill: '성검 강림 · 9초마다 넓은 범위에 2배 피해.', desc: '5·10웨이브에 등장하는 광역 공격 강적. 골렘에게는 절반 피해. 처치 시 마왕 체력 +1 회복.' }
   };
 
+  // 진형 보너스: 몬스터를 조건만큼 모으면 켜진다 (id 'all'은 4종 모두 보유)
+  const FORM_DEFS = [
+    { id: 'slime',    need: 6, name: '점액 바다',     desc: '슬라임 6마리 이상 · 모든 용사 이동속도 -15%' },
+    { id: 'skeleton', need: 4, name: '망자의 군단',   desc: '해골 병사 4마리 이상 · 해골이 체력 100%로 되살아남' },
+    { id: 'golem',    need: 2, name: '수호 석상',     desc: '골렘 2마리 이상 · 골렘 곁의 몬스터가 받는 피해 -30%' },
+    { id: 'eye',      need: 3, name: '감시탑',        desc: '마법 눈알 3마리 이상 · 눈알 사거리 +1' },
+    { id: 'all',      need: 1, name: '균형 잡힌 던전', desc: '4종 모두 보유 · 모든 몬스터 공격력 +15%' }
+  ];
+
   // 용사 → 몬스터 피해 배율 (상성)
   function heroDmgMult(heroKind, monKind) {
     const d = MONSTER_DEFS[monKind];
@@ -1082,6 +1109,15 @@
   const cGolem = document.getElementById('c-golem');
   const cEye = document.getElementById('c-eye');
 
+  // 진형 보너스 표시줄 (누르면 조건과 효과를 안내 바에 보여 준다)
+  const formEls = FORM_DEFS.map(d => {
+    const el = document.createElement('span');
+    el.textContent = d.name;
+    el.addEventListener('click', () => { uiInfo.textContent = `[${d.name}] ${d.desc}`; });
+    document.getElementById('ui-forms').appendChild(el);
+    return el;
+  });
+
   const btnWave = document.getElementById('btn-wave');
   const btnSpeed = document.getElementById('btn-speed');
   const btnCodex = document.getElementById('btn-codex');
@@ -1093,6 +1129,8 @@
   const titleCtx = document.getElementById('title-cv').getContext('2d');
   const btnMainStart = document.getElementById('btn-main-start');
   const btnMainCodex = document.getElementById('btn-main-codex');
+  const btnSound = document.getElementById('btn-sound');
+  const btnMainSound = document.getElementById('btn-main-sound');
 
   const modalCodex = document.getElementById('modal-codex');
   const modalPerk = document.getElementById('modal-perk');
@@ -1123,6 +1161,7 @@
     bestWave: 1,
     bestScore: 0,
     seen: {},
+    mute: false,
     cleared: { easy: false, normal: false, hard: false }
   };
 
@@ -1140,6 +1179,8 @@
     popups: [],
     fx: [],
     coreCd: 0,
+    counts: {},
+    form: {},
     spawnQueue: [],
     spawnTimer: 0,
     spawnGap: 1,
@@ -1185,6 +1226,7 @@
           saveData.bestWave = parsed.bestWave || 1;
           saveData.bestScore = parsed.bestScore || 0;
           saveData.seen = parsed.seen || {};
+          saveData.mute = !!parsed.mute;
           if (parsed.cleared && typeof parsed.cleared === 'object') {
             saveData.cleared.easy = !!parsed.cleared.easy;
             saveData.cleared.normal = !!parsed.cleared.normal;
@@ -1424,6 +1466,156 @@
   /* =========================================================
    * 6. 맵 초기화 및 엔티티 생성
    * ========================================================= */
+  /* =========================================================
+   * 5-2. 소리 (Web Audio 신디사이저: 음원 파일 없이 칩튠 BGM과 효과음)
+   * ========================================================= */
+  let actx = null;
+  let master = null;
+  let noiseBuf = null;
+  let bgmName = '';
+  let bgmStep = 0;
+  let bgmNext = 0;
+
+  // 브라우저 정책상 첫 터치/키 입력 뒤에만 소리를 낼 수 있다
+  function audioInit() {
+    if (actx) {
+      if (actx.state === 'suspended') actx.resume();
+      return;
+    }
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain();
+      master.gain.value = saveData.mute ? 0 : 0.5;
+      master.connect(actx.destination);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.4, actx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    } catch (e) {
+      actx = null;
+    }
+  }
+
+  // 한 음: when초 뒤에 freq로 시작해 dur초 동안 줄어든다 (slideTo를 주면 음높이가 미끄러진다)
+  function tone(freq, dur, type, vol, when = 0, slideTo) {
+    if (!actx) return;
+    const t = actx.currentTime + when;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function noise(dur, vol, when = 0) {
+    if (!actx) return;
+    const t = actx.currentTime + when;
+    const src = actx.createBufferSource();
+    const gain = actx.createGain();
+    src.buffer = noiseBuf;
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(gain);
+    gain.connect(master);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  const arp = (freqs, gap, dur, type, vol) => freqs.forEach((f, i) => tone(f, dur, type, vol, i * gap));
+  const SFX = {
+    ui:    () => tone(880, 0.04, 'square', 0.05),
+    dig:   () => { noise(0.07, 0.2); tone(90, 0.09, 'square', 0.12, 0, 45); },
+    born:  () => arp([330, 494], 0.06, 0.08, 'square', 0.07),
+    ore:   () => arp([660, 880, 1320], 0.06, 0.08, 'square', 0.07),
+    nope:  () => tone(110, 0.1, 'square', 0.08),
+    hit:   () => noise(0.04, 0.1),
+    boom:  () => { noise(0.25, 0.28); tone(110, 0.3, 'sawtooth', 0.14, 0, 35); },
+    zap:   () => tone(1200, 0.18, 'sawtooth', 0.06, 0, 200),
+    heal:  () => arp([523, 659, 784], 0.07, 0.1, 'triangle', 0.14),
+    kill:  () => { tone(440, 0.08, 'square', 0.07, 0, 220); tone(220, 0.12, 'square', 0.07, 0.08, 80); },
+    hurt:  () => { noise(0.3, 0.32); tone(80, 0.4, 'sawtooth', 0.18, 0, 30); },
+    start: () => arp([220, 277, 330, 440], 0.09, 0.11, 'square', 0.08),
+    clear: () => arp([523, 659, 784, 1047], 0.1, 0.14, 'square', 0.08),
+    over:  () => arp([440, 392, 349, 330, 220], 0.28, 0.32, 'triangle', 0.2),
+    win:   () => arp([523, 523, 523, 659, 784, 659, 784, 1047], 0.13, 0.16, 'square', 0.08)
+  };
+  const sfxLast = {};
+  function sfx(name) {
+    // 같은 효과음은 0.05초 안에 겹쳐 내지 않는다
+    if (!actx || state.time - (sfxLast[name] || -1) < 0.05) return;
+    sfxLast[name] = state.time;
+    SFX[name]();
+  }
+
+  // BGM: 한 글자가 8분음표 한 칸. a=라(기준음)부터 반음씩 올라가고 '-'는 쉼표.
+  // m: 멜로디(사각파), b: 베이스(삼각파), d: 드럼(k 킥, s 스네어, h 하이햇), sp: 한 칸 길이(초)
+  // 코드 진행은 모두 Am → G → F → E (어두운 던전 느낌의 진행)
+  const SONGS = {
+    title: {
+      sp: 0.22,
+      m: 'm---t---o---r---p---m---o---l---mopt-pomkmor-omkikmp-mkihlot-x-t',
+      b: 'a---a---k---k---i---i---h---h---a-m-a-m-k-w-k-w-i-u-i-u-h-t-h-t-',
+      d: 'k-------k-------k-------k---s-s-k-h-s-h-k-h-s-h-k-h-s-h-k-h-ssss'
+    },
+    prep: {
+      sp: 0.27,
+      m: 'a-d-h-d-f-i-m-i-h-l-o-l-m-k-h-d-a-d-h-m-f-i-m-r-h-l-o-t-m---h---',
+      b: 'a-------f-------h-------a---h---a-------f-------h-------a-------',
+      d: 'h---h---h---h---h---h---h---h-h-h---h---h---h---h---h---h---h-h-'
+    },
+    battle: {
+      sp: 0.15,
+      m: 'm-mpt-pmk-kor-oki-imp-mih-lottxtm-mpt-ywr-rwy-wrp-ptu-tpo-lotxt-',
+      b: 'amamamamkwkwkwkwiuiuiuiuhthththtamamamamkwkwkwkwiuiuiuiuhthththt',
+      d: 'k-s-k-s-k-s-k-s-k-s-k-s-k-s-kssskhshkhshkhshkhshkhshkhshkhshksss'
+    }
+  };
+  SONGS.boss = Object.assign({}, SONGS.battle, { sp: 0.125, tr: 3 }); // 보스 웨이브: 더 빠르고 단3도 높게
+
+  // 매 프레임 호출: 지금 화면에 맞는 곡을 고르고, 조금 앞의 음까지 미리 예약한다
+  function tickBgm() {
+    if (!actx || actx.state !== 'running') return;
+    const ph = state.phase;
+    const name = ph === 'title' ? 'title' : ph === 'wave' ? (state.wave % 5 === 0 ? 'boss' : 'battle') : (ph === 'prep' || ph === 'perk') ? 'prep' : '';
+    const now = actx.currentTime;
+    if (name !== bgmName || bgmNext < now) {
+      if (name !== bgmName) bgmStep = 0;
+      bgmName = name;
+      bgmNext = now + 0.05;
+    }
+    const song = SONGS[name];
+    if (!song) return;
+    const pitch = ch => 2 ** ((ch.charCodeAt(0) - 97 + (song.tr || 0)) / 12);
+    while (bgmNext < now + 0.2) {
+      const i = bgmStep % song.m.length;
+      const when = bgmNext - now;
+      if (song.m[i] !== '-') tone(220 * pitch(song.m[i]), song.sp * 0.9, 'square', 0.045, when);
+      if (song.b[i] !== '-') tone(55 * pitch(song.b[i]), song.sp * 0.95, 'triangle', 0.16, when);
+      if (song.d[i] === 'k') tone(130, 0.1, 'sine', 0.3, when, 40);
+      else if (song.d[i] === 's') noise(0.08, 0.1, when);
+      else if (song.d[i] === 'h') noise(0.02, 0.035, when);
+      bgmNext += song.sp;
+      bgmStep++;
+    }
+  }
+
+  function toggleMute() {
+    saveData.mute = !saveData.mute;
+    persistSave();
+    if (master) master.gain.value = saveData.mute ? 0 : 0.5;
+    renderSound();
+  }
+
+  function renderSound() {
+    btnSound.textContent = saveData.mute ? '♪ OFF' : '♪ ON';
+    btnMainSound.textContent = saveData.mute ? 'SOUND OFF' : 'SOUND ON';
+  }
+
   // 공격 이펙트: slash(베기 호), ring(퍼지는 원), beam(광선)
   function addFx(type, x, y, color, opt) {
     state.fx.push(Object.assign({ type, x, y, color, life: 0.22, maxLife: 0.22 }, opt));
@@ -1434,6 +1626,7 @@
     if (h.guard > 0) dmg = Math.max(1, Math.round(dmg * 0.4));
     h.hp -= dmg;
     h.flash = 0.1;
+    sfx('hit');
     addPopup(h.x, h.y - 0.3, (label || '') + '-' + dmg, color || '#fff');
   }
 
@@ -1444,17 +1637,30 @@
     const row = state.grid[Math.floor(m.y)];
     const cell = row && row[Math.floor(m.x)];
     if (nestLv > 0 && cell && cell.shape === 'nest') dmg *= 1 - Math.min(0.6, 0.25 * nestLv);
+    // 진형 보너스 수호 석상: 골렘 곁(1.6칸)의 다른 몬스터는 피해 -30%
+    if (state.form.golem && m.kind !== 'golem' && state.monsters.some(o => o.kind === 'golem' && o.hp > 0 && Math.hypot(o.x - m.x, o.y - m.y) <= 1.6)) dmg *= 0.7;
     dmg = Math.max(1, Math.round(dmg));
     m.hp -= dmg;
     m.flash = 0.1;
+    sfx('hit');
     addPopup(m.x, m.y - 0.3, '-' + dmg, color);
+  }
+
+  // 종류별 마릿수를 세고 진형 보너스를 켜고 끈다 (쓰러져 부활을 기다리는 해골도 센다)
+  function refreshForms() {
+    const c = state.counts = { slime: 0, skeleton: 0, golem: 0, eye: 0 };
+    state.monsters.forEach(m => { if (m.hp > 0 || m.down > 0) c[m.kind]++; });
+    FORM_DEFS.forEach(d => {
+      state.form[d.id] = d.id === 'all' ? Object.values(c).every(n => n > 0) : c[d.id] >= d.need;
+    });
   }
 
   function reviveSkeleton(m) {
     m.down = 0;
-    m.hp = Math.round(m.maxHp * 0.5);
+    m.hp = Math.round(m.maxHp * (state.form.skeleton ? 1 : 0.5));
     addFx('ring', m.x, m.y, '#e8e0c8', { r: 0.7 });
     addPopup(m.x, m.y - 0.4, '되살아남!', '#e8e0c8');
+    sfx('born');
   }
 
   // 마왕의 포효: 용사가 코앞까지 오면 주변을 날려 버린다 (10초마다)
@@ -1470,6 +1676,7 @@
     state.coreCd = 10;
     addFx('ring', cx, cy, '#f43f5e', { r: 2.4, life: 0.4, maxLife: 0.4 });
     addPopup(cx, cy - 0.7, '마왕의 포효!', '#f43f5e');
+    sfx('boom');
     triggerShake(4, 0.2);
     near.forEach(h => {
       hurtHero(h, 20 + state.wave * 5, '', '#f87171');
@@ -1770,12 +1977,14 @@
 
     if (!isDiggable(x, y)) {
       addPopup(x + 0.5, y + 0.35, '인접 통로 필요', '#9892b0');
+      sfx('nope');
       return;
     }
 
     if (state.pickaxes <= 0) {
       uiInfo.textContent = '곡괭이가 부족합니다! [웨이브 시작] 버튼을 눌러 전투를 시작하세요.';
       addPopup(x + 0.5, y + 0.35, '곡괭이 부족!', '#f87171');
+      sfx('nope');
       return;
     }
 
@@ -1783,6 +1992,7 @@
     const hadOre = cell.landmark === 'ore';
 
     state.pickaxes -= 1;
+    sfx('dig');
     cell.type = TILE_EMPTY;
     cell.nutrient = 0;
     cell.mana = 0;
@@ -1792,7 +2002,8 @@
       cell.landmark = null;
       state.pickaxes += 3;
       addParticles(x + 0.5, y + 0.5, '#fbbf24', 12);
-      addPopup(x + 0.5, y + 0.2, '광맥 +3⛏', '#fbbf24');
+      addPopup(x + 0.5, y + 0.2, '광맥 +3', '#fbbf24');
+      sfx('ore');
       msgParts.push('곡괭이 광맥 발견(+3)');
     } else if (cell.landmark === 'swamp') {
       addParticles(x + 0.5, y + 0.5, '#2dd4bf', 10);
@@ -1809,6 +2020,7 @@
       if (mon) {
         addParticles(x + 0.5, y + 0.5, MONSTER_DEFS[pred].color, 10);
         addPopup(x + 0.5, y + 0.45, `${MONSTER_DEFS[pred].name} 탄생!`, MONSTER_DEFS[pred].color);
+        sfx('born');
         msgParts.push(`${MONSTER_DEFS[pred].name} 탄생`);
       } else {
         addPopup(x + 0.5, y + 0.45, '몬스터 최대치!', '#f87171');
@@ -1886,6 +2098,7 @@
     state.coreCd = 0;
     state.phase = 'wave';
     uiInfo.textContent = `웨이브 ${state.wave} 시작! 용사 ${state.spawnQueue.length}명이 침입합니다.`;
+    sfx('start');
     updateHud();
   }
 
@@ -1948,6 +2161,7 @@
           const boomDmg = 18 * toxicLv;
           addFx('ring', m.x, m.y, '#a3e635', { r: 1.55 });
           addPopup(m.x, m.y - 0.3, '산성 폭발!', '#a3e635');
+          sfx('boom');
           for (let j = 0; j < state.heroes.length; j++) {
             const h = state.heroes[j];
             if (h.hp > 0 && Math.hypot(h.x - m.x, h.y - m.y) <= 1.55) {
@@ -1995,7 +2209,7 @@
         const h = state.heroes[j];
         if (h.hp <= 0) continue;
         const dist = Math.hypot(h.x - m.x, h.y - m.y);
-        if (dist <= d.range && dist < bestDist) {
+        if (dist <= d.range + (m.kind === 'eye' && state.form.eye ? 1 : 0) && dist < bestDist) {
           if (m.kind === 'eye' && !hasLineOfSight(m.x, m.y, h.x, h.y)) continue;
           bestDist = dist;
           targetHero = h;
@@ -2008,7 +2222,7 @@
           const critMult = inAmbush ? (2 + ambushLv) : 1;
           const nestAtkMult = inNest ? (1 + 0.3 * nestLv) : 1;
           const melt = d.strong === targetHero.kind;
-          const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1));
+          const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1) * (state.form.all ? 1.15 : 1));
           const ang = Math.atan2(targetHero.y - m.y, targetHero.x - m.x);
           const skill = m.skCd <= 0;
           const label = inAmbush ? '기습! ' : melt ? (m.kind === 'eye' ? '저격! ' : '부식! ') : '';
@@ -2019,6 +2233,7 @@
             m.skCd = 8;
             addFx('beam', m.x, m.y, '#f0abfc', { x2: targetHero.x, y2: targetHero.y, life: 0.3, maxLife: 0.3 });
             addPopup(m.x, m.y - 0.5, '응시 광선!', '#f0abfc');
+            sfx('zap');
             hurtHero(targetHero, dmg * 2, label, '#f0abfc');
             targetHero.slowTimer = Math.max(targetHero.slowTimer, 2);
           } else if (m.kind === 'eye') {
@@ -2042,6 +2257,7 @@
               m.skCd = 7;
               addFx('ring', m.x, m.y, '#fb923c', { r: 1.4 });
               addPopup(m.x, m.y - 0.5, '대지 강타!', '#fb923c');
+              sfx('boom');
               triggerShake(3, 0.15);
               for (let j = 0; j < state.heroes.length; j++) {
                 const h = state.heroes[j];
@@ -2172,6 +2388,7 @@
         state.score += h.kind === 'boss' ? 250 : 40 + state.wave * 8;
         addParticles(h.x, h.y, '#fbbf24', 12);
         addPopup(h.x, h.y - 0.3, '격퇴!', '#fde047');
+        sfx('kill');
         state.heroes.splice(i, 1);
         continue;
       }
@@ -2202,6 +2419,7 @@
           addFx('beam', h.x, h.y, '#7dffb0', { x2: worst.x, y2: worst.y });
           addFx('ring', worst.x, worst.y, '#7dffb0', { r: 0.6 });
           addPopup(worst.x, worst.y - 0.5, '+' + amt, '#7dffb0');
+          sfx('heal');
         }
       }
 
@@ -2236,6 +2454,7 @@
             if (burst) {
               h.skCd = 6;
               addPopup(h.x, h.y - 0.5, '화염 폭발!', '#fb923c');
+              sfx('zap');
             }
             state.projectiles.push({
               x: h.x,
@@ -2258,6 +2477,7 @@
               if (skill) {
                 h.skCd = 9;
                 addPopup(h.x, h.y - 0.6, '성검 강림!', '#fde047');
+                sfx('boom');
               }
               addFx('ring', h.x, h.y, skill ? '#fde047' : '#fb923c', { r });
               triggerShake(skill ? 4 : 2.5, skill ? 0.2 : 0.12);
@@ -2287,6 +2507,7 @@
         addParticles(state.core.x + 0.5, state.core.y + 0.5, '#f87171', 16);
         addPopup(state.core.x + 0.5, state.core.y + 0.2, `마왕 피격 -${dmgCore}!`, '#f87171');
         triggerShake(5, 0.25);
+        sfx('hurt');
         state.heroes.splice(i, 1);
 
         if (state.coreHp <= 0) {
@@ -2294,6 +2515,7 @@
           updateRecord();
           overDesc.textContent = `웨이브 ${state.wave}에서 패배했습니다. 최종 점수: ${state.score}점 (최고 웨이브: ${saveData.bestWave})`;
           modalOver.classList.add('show');
+          sfx('over');
           updateHud();
           return;
         }
@@ -2322,7 +2544,7 @@
         const dx = tx - h.x;
         const dy = ty - h.y;
         const dist = Math.hypot(dx, dy);
-        const step = h.speed * swampMult * poisonMult * dt;
+        const step = h.speed * swampMult * poisonMult * (state.form.slime ? 0.85 : 1) * dt;
         if (dist <= step) {
           h.x = tx;
           h.y = ty;
@@ -2429,6 +2651,7 @@
         }
       }
 
+      refreshForms();
       updateMonsters(dt);
       updateCore(dt);
       updateHeroes(dt);
@@ -2480,8 +2703,10 @@
           }
 
           modalVictory.classList.add('show');
+          sfx('win');
           updateHud();
         } else {
+          sfx('clear');
           openPerkModal(clearedWave, pickGain, healTxt);
         }
       }
@@ -2851,18 +3076,19 @@
       btnWave.disabled = state.phase === 'gameover' || state.phase === 'victory';
     }
 
-    let slimeCount = 0, skegolemCount = 0, golemCount = 0, eCount = 0;
-    for (let i = 0; i < state.monsters.length; i++) {
-      const k = state.monsters[i].kind;
-      if (k === 'slime') slimeCount++;
-      else if (k === 'skeleton') skegolemCount++;
-      else if (k === 'golem') golemCount++;
-      else if (k === 'eye') eCount++;
-    }
-    cSlime.textContent = slimeCount;
-    cSkeleton.textContent = skegolemCount;
-    cGolem.textContent = golemCount;
-    cEye.textContent = eCount;
+    refreshForms();
+    cSlime.textContent = state.counts.slime;
+    cSkeleton.textContent = state.counts.skeleton;
+    cGolem.textContent = state.counts.golem;
+    cEye.textContent = state.counts.eye;
+    FORM_DEFS.forEach((d, i) => {
+      const on = !!state.form[d.id];
+      if (on && !formEls[i].classList.contains('on') && state.phase !== 'title') {
+        uiInfo.textContent = `진형 발동! [${d.name}] ${d.desc}`;
+        sfx('ore');
+      }
+      formEls[i].classList.toggle('on', on);
+    });
   }
 
   function renderCodex() {
@@ -3187,6 +3413,16 @@
 
   document.getElementById('btn-over-main').addEventListener('click', openMainScreen);
 
+  btnSound.addEventListener('click', toggleMute);
+  btnMainSound.addEventListener('click', toggleMute);
+
+  // 첫 입력에서 오디오를 켜고, 버튼·메뉴를 누를 때마다 딸깍 소리를 낸다
+  window.addEventListener('pointerdown', audioInit);
+  window.addEventListener('keydown', audioInit);
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('button, .mi, .perk-card, .diff-card')) sfx('ui');
+  });
+
   window.addEventListener('resize', resizeCanvas);
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(resizeCanvas).observe(wrapEl);
@@ -3202,6 +3438,7 @@
     lastTs = ts;
 
     update(rawDt);
+    tickBgm();
     if (state.phase === 'title') drawTitle(ts / 1000);
     else render();
 
@@ -3216,6 +3453,7 @@
 
   function boot() {
     loadSave();
+    renderSound();
     initGame('easy');
     resizeCanvas();
     setTimeout(resizeCanvas, 120);
