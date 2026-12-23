@@ -1912,7 +1912,7 @@
     updateForecast();
     updateHud();
     uiInfo.textContent = kingText();
-    setTut(saveData.tut ? 0 : 1);
+    setTut(saveData.tut || state.difficulty !== 'easy' ? 0 : 1); // 튜토리얼은 하 난이도 첫 판에만
   }
 
   function spawnMonster(kind, tx, ty) {
@@ -3510,7 +3510,7 @@
   });
   document.getElementById('btn-main-intro').addEventListener('click', playIntro);
 
-  /* 튜토리얼: 첫 판에 단계별로 한 줄씩 안내한다. 끝내거나 건너뛰면 saveData.tut = 1 */
+  /* 튜토리얼: 하 난이도 첫 판에 단계별로 한 줄씩 안내한다. 끝내거나 건너뛰면 saveData.tut = 1 */
   const TUT = [
     '',
     '① 밝게 표시된 흙을 눌러 굴을 파세요. 초록 점(양분)이 있는 흙에서 몬스터가 태어납니다.',
