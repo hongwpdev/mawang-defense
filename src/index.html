@@ -92,7 +92,6 @@
   .b-diff.normal { color: var(--yellow); }
   .b-diff.hard { color: var(--red); }
   .b-hp { color: var(--red); letter-spacing: 1px; }
-  #victory-desc, #over-desc { white-space: pre-line; } /* 문구 속 줄바꿈(\n)을 그대로 보여 준다 */
   #ui-king { width: 22px; height: 22px; margin-right: 6px; cursor: pointer; }
   .forms { padding-top: 4px; border-top: 1px solid #333; font-size: 11px; color: #666; }
   .forms span { cursor: pointer; }
@@ -219,7 +218,7 @@
   .modal-actions button { flex: 1; padding: 10px; }
 
   /* 메인 타이틀 화면 (고전 8비트 아케이드 스타일) */
-  #main-screen {
+  #main-screen, #result-screen {
     position: fixed;
     inset: 0;
     z-index: 90;
@@ -231,8 +230,8 @@
     color: #fff;
     font: 700 14px/1.4 "Courier New", Courier, monospace;
   }
-  #main-screen.show { display: flex; }
-  #main-screen::after {
+  #main-screen.show, #result-screen.show { display: flex; }
+  #main-screen::after, #result-screen::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -281,6 +280,16 @@
   #btn-main-start span { animation: blink 1s steps(1) infinite; }
   #btn-main-codex, #btn-main-sound { border: 0; box-shadow: none; padding: 6px; font-size: 13px; text-decoration: underline; }
   #btn-main-sound { margin-top: -12px; color: #888; }
+  /* 결과 화면 */
+  #result-screen { z-index: 80; }
+  #r-title { margin: 0; font-size: 28px; letter-spacing: 2px; text-shadow: 3px 3px 0 #5a0010; }
+  #r-badges { min-height: 18px; color: #ffd000; letter-spacing: 2px; animation: blink 0.8s steps(1) infinite; }
+  #result-cv { width: 320px; max-width: 100%; image-rendering: pixelated; }
+  #r-sub { margin: 0; font-size: 12.5px; font-weight: 400; color: #ccc; white-space: pre-line; }
+  #r-stats { width: 100%; max-width: 280px; font-size: 13px; }
+  #r-stats div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted #444; }
+  #r-stats span { color: #999; font-weight: 400; }
+  #result-screen .unlock-banner { margin: 0; width: 100%; }
   .t-foot { margin-top: auto; font-size: 11px; letter-spacing: 1px; color: #666; }
   @keyframes blink { 65% { opacity: 0; } }
 </style>
@@ -412,19 +421,6 @@
 </div>
 
 <!-- 10웨이브 승리 모달 -->
-<div class="modal-bg" id="modal-victory">
-  <div class="modal">
-    <h2 style="color:#4ade80">마왕을 끝까지 지켜냈습니다!</h2>
-    <div class="unlock-banner" id="victory-unlock"></div>
-    <p id="victory-desc"></p>
-    <div class="modal-actions">
-      <button id="btn-victory-next" class="btn-primary" style="display:none;">다음 난이도</button>
-      <button id="btn-victory-endless">무한 모드</button>
-      <button id="btn-victory-new">난이도 선택</button>
-    </div>
-  </div>
-</div>
-
 <!-- 새 게임 / 난이도 선택 모달 -->
 <div class="modal-bg" id="modal-reset">
   <div class="modal">
@@ -439,13 +435,20 @@
 </div>
 
 <!-- 게임 오버 모달 -->
-<div class="modal-bg" id="modal-over">
-  <div class="modal">
-    <h2 style="color:#f87171">마왕을 지켜내지 못했습니다!</h2>
-    <p id="over-desc"></p>
+<!-- 결과 화면: 승리 / 패배 / 무한 모드 종료 -->
+<div id="result-screen">
+  <div class="main-box">
+    <h2 id="r-title"></h2>
+    <div id="r-badges"></div>
+    <canvas id="result-cv" width="320" height="140"></canvas>
+    <p id="r-sub"></p>
+    <div class="unlock-banner" id="r-unlock"></div>
+    <div id="r-stats"></div>
     <div class="modal-actions">
-      <button class="btn-primary" id="btn-over-restart">다시 도전</button>
-      <button id="btn-over-main">메인 화면</button>
+      <button id="btn-r-next" class="btn-primary"></button>
+      <button id="btn-r-endless">무한 모드</button>
+      <button id="btn-r-retry" class="btn-primary">다시 도전</button>
+      <button id="btn-r-main">메인 화면</button>
     </div>
   </div>
 </div>
@@ -953,9 +956,7 @@
 
   const modalCodex = document.getElementById('modal-codex');
   const modalPerk = document.getElementById('modal-perk');
-  const modalVictory = document.getElementById('modal-victory');
   const modalReset = document.getElementById('modal-reset');
-  const modalOver = document.getElementById('modal-over');
   const codexStats = document.getElementById('codex-stats');
   const tabRules = document.getElementById('tab-rules');
   const tabPerks = document.getElementById('tab-perks');
@@ -965,11 +966,12 @@
   const tabBtnCodex = document.getElementById('tab-btn-codex');
   const perkSubtitle = document.getElementById('perk-subtitle');
   const perkChoicesEl = document.getElementById('perk-choices');
-  const victoryUnlock = document.getElementById('victory-unlock');
-  const victoryDesc = document.getElementById('victory-desc');
-  const btnVictoryNext = document.getElementById('btn-victory-next');
+  const resultScreen = document.getElementById('result-screen');
+  const resultCtx = document.getElementById('result-cv').getContext('2d');
+  const btnRNext = document.getElementById('btn-r-next');
+  const btnREndless = document.getElementById('btn-r-endless');
+  const btnRRetry = document.getElementById('btn-r-retry');
   const diffListEl = document.getElementById('diff-list');
-  const overDesc = document.getElementById('over-desc');
 
   let tileSize = 32;
   let TOP = 2; // 격자 위에 그리는 지상(하늘 · 지면 · 동굴 입구)의 높이(칸). 화면이 길면 하늘이 늘어난다
@@ -999,6 +1001,11 @@
     fx: [],
     coreCd: 0,
     king: 0,
+    kills: 0,        // 이번 판에 격퇴한 용사 수
+    hurt: 0,         // 이번 판에 마왕이 잃은 체력
+    formsSeen: {},   // 이번 판에 한 번이라도 켠 진형
+    bestAtStart: 0,  // 판을 시작할 때의 최고 점수 (신기록 판정용)
+    result: null,    // 결과 화면 연출: { good, cast }
     counts: {},
     form: {},
     spawnQueue: [],
@@ -1481,6 +1488,7 @@
     state.monsters.forEach(m => { if (m.hp > 0 || m.down > 0) c[m.kind]++; });
     FORM_DEFS.forEach(d => {
       state.form[d.id] = d.id === 'all' ? Object.values(c).every(n => n > 0) : c[d.id] >= d.need;
+      if (state.form[d.id]) state.formsSeen[d.id] = 1;
     });
   }
 
@@ -1521,6 +1529,13 @@
       state.difficulty = 'easy';
     }
     const diff = DIFF_DEFS[state.difficulty];
+
+    // 하던 판을 중간에 그만두고 새로 시작해도 그때까지의 점수는 기록한다
+    updateRecord();
+    state.kills = state.hurt = 0;
+    state.formsSeen = {};
+    state.bestAtStart = saveData.bestScore;
+    resultScreen.classList.remove('show');
 
     state.grid = [];
     for (let y = 0; y < ROWS; y++) {
@@ -2234,6 +2249,7 @@
         enrichAround(hx, hy, hd.nutDrop + harvestLv, hd.manaDrop + harvestLv);
         state.score += (h.kind === 'boss' ? 250 : 40 + state.wave * 8) * DIFF_DEFS[state.difficulty].scoreMult;
         addParticles(h.x, h.y, '#fbbf24', 12);
+        state.kills++;
         addPopup(h.x, h.y - 0.3, '격퇴!', '#fde047');
         sfx('kill');
         state.heroes.splice(i, 1);
@@ -2351,6 +2367,7 @@
       if (coreDist <= 0.65) {
         const dmgCore = h.kind === 'boss' ? 2 : 1;
         state.coreHp = Math.max(0, state.coreHp - dmgCore);
+        state.hurt += dmgCore;
         addParticles(state.core.x + 0.5, state.core.y + 0.5, '#f87171', 16);
         addPopup(state.core.x + 0.5, state.core.y + 0.2, `마왕 피격 -${dmgCore}!`, '#f87171');
         triggerShake(5, 0.25);
@@ -2360,8 +2377,7 @@
         if (state.coreHp <= 0) {
           state.phase = 'gameover';
           updateRecord();
-          overDesc.textContent = `웨이브 ${state.wave}에서 패배했습니다.\n최종 점수: ${state.score}점 (최고 웨이브: ${saveData.bestWave})`;
-          modalOver.classList.add('show');
+          showResult(false);
           sfx('over');
           updateHud();
           return;
@@ -2532,24 +2548,7 @@
           saveData.cleared[state.difficulty] = true;
           persistSave();
 
-          const totalPerks = Object.values(state.perks).reduce((a, b) => a + b, 0);
-          victoryDesc.textContent = `[${diff.name}] 10웨이브 최종 용사 파티를 격파했습니다!\n최종 점수: ${state.score}점 · 보유 특성: ${totalPerks}개.`;
-
-          if (diff.next) {
-            const nextDiff = DIFF_DEFS[diff.next];
-            victoryUnlock.textContent = wasCleared
-              ? `[${nextDiff.name}] 난이도에 도전해 보세요!`
-              : `🔓 [${nextDiff.name}] 난이도가 해금되었습니다!`;
-            victoryUnlock.classList.add('show');
-            btnVictoryNext.textContent = `[${nextDiff.label}] 바로 도전`;
-            btnVictoryNext.style.display = 'inline-block';
-          } else {
-            victoryUnlock.textContent = '👑 모든 난이도(하 · 중 · 상)를 정복했습니다!';
-            victoryUnlock.classList.add('show');
-            btnVictoryNext.style.display = 'none';
-          }
-
-          modalVictory.classList.add('show');
+          showResult(true, wasCleared);
           sfx('win');
           updateHud();
         } else {
@@ -3049,6 +3048,78 @@
     blitSprite(g, 'king' + (Math.floor(t / 6) % 6 + 1), 112, 64, 48); // 한 바퀴마다 다음 마왕
   }
 
+  // 결과 화면. win: 10웨이브 클리어 / 아니면 패배(무한 모드에서는 '기록'으로 보여 준다)
+  function showResult(win, wasCleared) {
+    const diff = DIFF_DEFS[state.difficulty];
+    const record = !win && state.endless; // 이미 클리어한 뒤의 무한 모드 종료
+    const rTitle = document.getElementById('r-title');
+    rTitle.textContent = win ? { easy: '첫 방어 성공!', normal: '던전의 주인!', hard: '진정한 마왕!' }[diff.id] : record ? '무한 모드 종료' : 'GAME OVER';
+    rTitle.style.color = win ? '#4ade80' : record ? '#ffd000' : '#ff3b3b';
+    document.getElementById('r-sub').textContent = win ? `[${diff.name}]\n10웨이브 최종 용사 파티를 격파했습니다!`
+      : record ? `이미 지켜낸 던전에서 ${state.wave}웨이브까지 버텼습니다.`
+      : state.wave <= 3 ? '용사들이 너무 빨리 들이닥쳤습니다.\n입구 근처 흙부터 파서 슬라임을 늘려 보세요.'
+      : state.wave >= 9 ? '끝이 코앞이었습니다.\n한 번만 더!'
+      : '던전이 무너졌습니다.\n진형 보너스를 하나라도 켜 두면 버티기 쉬워집니다.';
+    document.getElementById('r-badges').textContent = [state.score > state.bestAtStart && 'NEW RECORD', win && !state.hurt && 'PERFECT'].filter(Boolean).join(' · ');
+
+    const next = win && DIFF_DEFS[diff.next];
+    const unlock = document.getElementById('r-unlock');
+    unlock.classList.toggle('show', win);
+    unlock.textContent = !next ? '모든 난이도(하 · 중 · 상)를 정복했습니다!'
+      : wasCleared ? `[${next.name}] 난이도에 도전해 보세요!` : `[${next.name}] 난이도가 해금되었습니다!`;
+
+    const rows = [
+      ['마왕', KING_DEFS[state.king].name],
+      ['난이도', diff.name],
+      ['웨이브', state.endless ? state.wave : Math.min(10, state.wave) + ' / 10'],
+      ['격퇴한 용사', state.kills + '명'],
+      ['켜 본 진형', Object.keys(state.formsSeen).length + ' / ' + FORM_DEFS.length],
+      ['변이 카드', Object.values(state.perks).reduce((a, b) => a + b, 0) + '장'],
+      ['점수', state.score],
+      ['최고 점수', saveData.bestScore]
+    ];
+    document.getElementById('r-stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span>${r[1]}</div>`).join('');
+
+    btnRNext.style.display = next ? '' : 'none';
+    if (next) btnRNext.textContent = `[${next.label}] 바로 도전`;
+    btnREndless.style.display = win ? '' : 'none';
+    btnRRetry.style.display = win ? 'none' : '';
+
+    // 연출에 세울 캐릭터: 이기면 살아남은 몬스터, 지면 마지막 웨이브의 용사
+    state.result = {
+      good: win || record,
+      cast: win || record ? state.monsters.slice(0, 6).map(m => m.kind) : buildWaveList(state.wave).slice(-4)
+    };
+    resultScreen.classList.add('show');
+  }
+
+  // 결과 화면 그림 (160x70 좌표계를 2배로): 이기면 마왕과 몬스터가 뛰고, 지면 쓰러진 마왕 곁에 용사가 선다
+  function drawResult(t) {
+    const g = resultCtx;
+    const r = state.result;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 160, 70);
+    for (let x = 0; x < 160; x += 8) {
+      g.fillStyle = (x / 8) % 2 ? '#5b3a1e' : '#6b4423';
+      g.fillRect(x, 62, 8, 8);
+    }
+    const hop = i => (Math.floor(t * 6) + i) % 2 * 2;
+    if (r.good) {
+      blitSprite(g, kingKey(), 56, 14 - hop(0), 48);
+      r.cast.forEach((k, i) => blitSprite(g, k, i % 2 ? 106 + (i >> 1) * 18 : 38 - (i >> 1) * 18, 46 - hop(i + 1), 16));
+    } else {
+      g.save();
+      g.translate(100, 62);
+      g.rotate(-Math.PI / 2);
+      g.globalAlpha = 0.45;
+      g.drawImage(SPRITES[kingKey()], 0, -24, 48, 48);
+      g.restore();
+      r.cast.forEach((k, i) => blitSprite(g, k, 8 + i * 17, 46 - hop(i), 16));
+    }
+  }
+
   function renderMainScreen(msg) {
     document.getElementById('t-wave').textContent = String(saveData.bestWave).padStart(2, '0');
     document.getElementById('t-score').textContent = String(saveData.bestScore).padStart(6, '0');
@@ -3074,8 +3145,7 @@
   function openMainScreen() {
     state.phase = 'title';
     modalReset.classList.remove('show');
-    modalOver.classList.remove('show');
-    modalVictory.classList.remove('show');
+    resultScreen.classList.remove('show');
     modalPerk.classList.remove('show');
     renderMainScreen();
     mainScreen.classList.add('show');
@@ -3211,27 +3281,16 @@
     tabCodex.style.display = 'flex';
   });
 
-  document.getElementById('btn-victory-endless').addEventListener('click', () => {
-    modalVictory.classList.remove('show');
+  btnREndless.addEventListener('click', () => {
+    resultScreen.classList.remove('show');
     state.endless = true;
     const diff = DIFF_DEFS[state.difficulty];
     openPerkModal(10, diff.wavePick + 2 + getPerkLevel('golden_pick') * 2, '');
   });
 
-  btnVictoryNext.addEventListener('click', () => {
-    const nextId = DIFF_DEFS[state.difficulty].next;
-    modalVictory.classList.remove('show');
-    if (nextId && isDiffUnlocked(nextId)) {
-      initGame(nextId);
-    } else {
-      openDifficultyModal();
-    }
-  });
-
-  document.getElementById('btn-victory-new').addEventListener('click', () => {
-    modalVictory.classList.remove('show');
-    openDifficultyModal();
-  });
+  btnRNext.addEventListener('click', () => initGame(DIFF_DEFS[state.difficulty].next));
+  btnRRetry.addEventListener('click', () => initGame(state.difficulty));
+  document.getElementById('btn-r-main').addEventListener('click', openMainScreen);
 
   btnReset.addEventListener('click', openDifficultyModal);
   uiDiff.style.cursor = 'pointer';
@@ -3264,13 +3323,6 @@
     modalReset.classList.remove('show');
   });
 
-  document.getElementById('btn-over-restart').addEventListener('click', () => {
-    modalOver.classList.remove('show');
-    initGame(state.difficulty);
-  });
-
-  document.getElementById('btn-over-main').addEventListener('click', openMainScreen);
-
   uiKing.addEventListener('click', () => { uiInfo.textContent = kingText(); });
   btnSound.addEventListener('click', toggleMute);
   btnMainSound.addEventListener('click', toggleMute);
@@ -3299,6 +3351,7 @@
     update(rawDt);
     tickBgm();
     if (state.phase === 'title') drawTitle(ts / 1000);
+    else if (resultScreen.classList.contains('show')) drawResult(ts / 1000);
     else render();
 
     hudTimer += rawDt;
