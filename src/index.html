@@ -846,22 +846,32 @@
       }
     });
     SPRITES[key] = cv;
+
+    // 피격 시 번쩍일 흰색 실루엣
+    const wcv = document.createElement('canvas');
+    wcv.width = wcv.height = 16;
+    const wg = wcv.getContext('2d');
+    wg.drawImage(cv, 0, 0);
+    wg.globalCompositeOperation = 'source-in';
+    wg.fillStyle = '#fff';
+    wg.fillRect(0, 0, 16, 16);
+    SPRITES[key + 'W'] = wcv;
   }
 
   // 재료 사슬: 슬라임 → 해골 병사 → 골렘 (prey = 흡수해서 번식·성장하는 재료)
   // 상성: strong = 2배 피해를 주는 용사, weak = 2배 피해를 받는 용사, resist = 절반만 받는 용사
   const MONSTER_DEFS = {
-    slime:    { name: '슬라임',    hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
-    skeleton: { name: '해골 병사', hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage',   color: '#e8e0c8', desc: '양분 3~4에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받습니다.' },
-    golem:    { name: '골렘',      hp: 112, atk: 20, speed: 1.45, atkCd: 0.85, range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', desc: '양분 5~6에서 탄생. 해골을 재료로 흡수할수록 공격력이 자라는 최상위 몬스터. 보스 용사의 공격을 절반만 받습니다.' },
-    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,                     color: '#c084fc', desc: '마력 3+(마력≥양분)에서 탄생. 직선 시야 원거리 터렛. 매복실에서 치명타 2배.' }
+    slime:    { name: '슬라임',    hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
+    skeleton: { name: '해골 병사', hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage',   color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~4에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받습니다.' },
+    golem:    { name: '골렘',      hp: 112, atk: 20, speed: 1.45, atkCd: 0.85, range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '양분 5~6에서 탄생. 해골을 재료로 흡수할수록 공격력이 자라는 최상위 몬스터. 보스 용사의 공격을 절반만 받습니다.' },
+    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,                     color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 3+(마력≥양분)에서 탄생. 직선 시야 원거리 터렛. 매복실에서 치명타 2배.' }
   };
 
   const HERO_DEFS = {
-    novice: { name: '견습 용사', hp: 36,  atk: 5,  speed: 1.02, atkCd: 1.1,  range: 0.8, nutDrop: 2, manaDrop: 1, desc: '초반 침입자. 쓰러지며 주변 흙에 양분 +2, 마력 +1을 남겨 던전의 재료가 됩니다.' },
-    knight: { name: '방패 기사', hp: 98,  atk: 9,  speed: 0.84, atkCd: 1.15, range: 0.8, nutDrop: 2, manaDrop: 1, projRes: 0.35, desc: '투사체 피해 35% 감소. 슬라임에게 갑옷이 녹아 2배 피해를 받습니다. 처치 시 양분 +2, 마력 +1 환원.' },
-    mage:   { name: '화염 술사', hp: 58,  atk: 11, speed: 0.96, atkCd: 1.25, range: 2.3, nutDrop: 1, manaDrop: 2, desc: '원거리 화염 공격. 슬라임에게 2배, 해골 병사에게는 절반 피해. 처치 시 마력 +2 환원.' },
-    boss:   { name: '보스 용사', hp: 220, atk: 15, speed: 0.78, atkCd: 1.1,  range: 1.0, nutDrop: 3, manaDrop: 3, aoe: true, desc: '5·10웨이브에 등장하는 광역 공격 강적. 골렘에게는 절반 피해. 처치 시 마왕 체력 +1 회복.' }
+    novice: { name: '견습 용사', hp: 36,  atk: 5,  speed: 1.02, atkCd: 1.1,  range: 0.8, nutDrop: 2, manaDrop: 1, skill: '기합 베기 · 세 번째 공격마다 2배 피해.', desc: '초반 침입자. 쓰러지며 주변 흙에 양분 +2, 마력 +1을 남겨 던전의 재료가 됩니다.' },
+    knight: { name: '방패 기사', hp: 98,  atk: 9,  speed: 0.84, atkCd: 1.15, range: 0.8, nutDrop: 2, manaDrop: 1, projRes: 0.35, skill: '방패 올리기 · 8초마다 2.5초간 받는 피해 60% 감소.', desc: '투사체 피해 35% 감소. 슬라임에게 갑옷이 녹아 2배 피해를 받습니다. 처치 시 양분 +2, 마력 +1 환원.' },
+    mage:   { name: '화염 술사', hp: 58,  atk: 11, speed: 0.96, atkCd: 1.25, range: 2.3, nutDrop: 1, manaDrop: 2, skill: '화염 폭발 · 6초마다 주변까지 터지는 큰 화염구를 던집니다.', desc: '원거리 화염 공격. 슬라임에게 2배, 해골 병사에게는 절반 피해. 처치 시 마력 +2 환원.' },
+    boss:   { name: '보스 용사', hp: 220, atk: 15, speed: 0.78, atkCd: 1.1,  range: 1.0, nutDrop: 3, manaDrop: 3, aoe: true, skill: '성검 강림 · 9초마다 넓은 범위에 2배 피해.', desc: '5·10웨이브에 등장하는 광역 공격 강적. 골렘에게는 절반 피해. 처치 시 마왕 체력 +1 회복.' }
   };
 
   // 용사 → 몬스터 피해 배율 (상성)
@@ -1016,6 +1026,8 @@
     projectiles: [],
     particles: [],
     popups: [],
+    fx: [],
+    coreCd: 0,
     spawnQueue: [],
     spawnTimer: 0,
     phase: 'title',
@@ -1299,6 +1311,59 @@
   /* =========================================================
    * 6. 맵 초기화 및 엔티티 생성
    * ========================================================= */
+  // 공격 이펙트: slash(베기 호), ring(퍼지는 원), beam(광선)
+  function addFx(type, x, y, color, opt) {
+    state.fx.push(Object.assign({ type, x, y, color, life: 0.22, maxLife: 0.22 }, opt));
+  }
+
+  // 용사가 받는 피해 (방패 올리기 경감 · 피격 번쩍임 · 숫자 표시)
+  function hurtHero(h, dmg, label, color) {
+    if (h.guard > 0) dmg = Math.max(1, Math.round(dmg * 0.4));
+    h.hp -= dmg;
+    h.flash = 0.1;
+    addPopup(h.x, h.y - 0.3, (label || '') + '-' + dmg, color || '#fff');
+  }
+
+  // 몬스터가 받는 피해 (상성 · 둥지 방어 · 피격 번쩍임 · 숫자 표시)
+  function hurtMon(m, raw, heroKind, color) {
+    let dmg = raw * heroDmgMult(heroKind, m.kind);
+    const nestLv = getPerkLevel('fertile_nest');
+    const row = state.grid[Math.floor(m.y)];
+    const cell = row && row[Math.floor(m.x)];
+    if (nestLv > 0 && cell && cell.shape === 'nest') dmg *= 1 - Math.min(0.6, 0.25 * nestLv);
+    dmg = Math.max(1, Math.round(dmg));
+    m.hp -= dmg;
+    m.flash = 0.1;
+    addPopup(m.x, m.y - 0.3, '-' + dmg, color);
+  }
+
+  function reviveSkeleton(m) {
+    m.down = 0;
+    m.hp = Math.round(m.maxHp * 0.5);
+    addFx('ring', m.x, m.y, '#e8e0c8', { r: 0.7 });
+    addPopup(m.x, m.y - 0.4, '되살아남!', '#e8e0c8');
+  }
+
+  // 마왕의 포효: 용사가 코앞까지 오면 주변을 날려 버린다 (10초마다)
+  function updateCore(dt) {
+    if (state.coreCd > 0) {
+      state.coreCd -= dt;
+      return;
+    }
+    const cx = state.core.x + 0.5;
+    const cy = state.core.y + 0.5;
+    const near = state.heroes.filter(h => h.hp > 0 && Math.hypot(h.x - cx, h.y - cy) < 2.4);
+    if (!near.some(h => Math.hypot(h.x - cx, h.y - cy) < 1.7)) return;
+    state.coreCd = 10;
+    addFx('ring', cx, cy, '#f43f5e', { r: 2.4, life: 0.4, maxLife: 0.4 });
+    addPopup(cx, cy - 0.7, '마왕의 포효!', '#f43f5e');
+    triggerShake(4, 0.2);
+    near.forEach(h => {
+      hurtHero(h, 20 + state.wave * 5, '', '#f87171');
+      h.stun = 1.5;
+    });
+  }
+
   function initGame(diffId) {
     if (diffId && DIFF_DEFS[diffId] && isDiffUnlocked(diffId)) {
       state.difficulty = diffId;
@@ -1451,6 +1516,8 @@
     state.projectiles = [];
     state.particles = [];
     state.popups = [];
+    state.fx = [];
+    state.coreCd = 0;
     state.spawnQueue = [];
     state.spawnTimer = 0;
     state.phase = 'prep';
@@ -1512,6 +1579,7 @@
       hunger: 100,
       meals: 0,
       breedCd: d.prey ? 11 : 0,
+      skCd: 2 + Math.random() * 3,
       moveTarget: null
     };
     state.monsters.push(m);
@@ -1699,6 +1767,7 @@
     if (state.phase !== 'prep') return;
     state.spawnQueue = buildWaveList(state.wave);
     state.spawnTimer = 0.25;
+    state.coreCd = 0;
     state.phase = 'wave';
     uiInfo.textContent = `웨이브 ${state.wave} 시작! 용사 ${state.spawnQueue.length}명이 침입합니다.`;
     updateHud();
@@ -1723,6 +1792,8 @@
       speed: d.speed * diff.speedMult,
       atkCd: 0.3,
       slowTimer: 0,
+      skCd: 3 + Math.random() * 2,
+      hits: 0,
       path: []
     });
     markSeen('h_' + kind);
@@ -1740,18 +1811,32 @@
 
     for (let i = state.monsters.length - 1; i >= 0; i--) {
       const m = state.monsters[i];
+      if (m.flash > 0) m.flash -= dt;
+      if (m.lunge > 0) m.lunge -= dt;
+
       if (m.hp <= 0) {
+        // 해골 병사 스킬: 되살아나기 (재료로 흡수된 해골은 제외)
+        if (m.down > 0) {
+          m.down -= dt;
+          if (m.down <= 0) reviveSkeleton(m);
+          continue;
+        }
+        if (m.kind === 'skeleton' && !m.revived) {
+          m.revived = true;
+          m.down = 2.5;
+          addParticles(m.x, m.y, '#e8e0c8', 8);
+          continue;
+        }
         addParticles(m.x, m.y, MONSTER_DEFS[m.kind].color, 7);
         if (m.kind === 'slime' && toxicLv > 0) {
           const boomDmg = 18 * toxicLv;
-          addParticles(m.x, m.y, '#84cc16', 14);
+          addFx('ring', m.x, m.y, '#a3e635', { r: 1.55 });
           addPopup(m.x, m.y - 0.3, '산성 폭발!', '#a3e635');
           for (let j = 0; j < state.heroes.length; j++) {
             const h = state.heroes[j];
             if (h.hp > 0 && Math.hypot(h.x - m.x, h.y - m.y) <= 1.55) {
-              h.hp -= boomDmg;
+              hurtHero(h, boomDmg, '', '#a3e635');
               h.slowTimer = Math.max(h.slowTimer, 3.0);
-              addPopup(h.x, h.y - 0.3, '-' + boomDmg, '#a3e635');
             }
           }
         }
@@ -1767,6 +1852,7 @@
       const inAmbush = cell && cell.shape === 'ambush';
 
       if (m.atkCd > 0) m.atkCd -= dt;
+      if (m.skCd > 0) m.skCd -= dt;
       if (m.breedCd > 0) m.breedCd -= dt * (inNest ? 2.0 : 1.0);
 
       if (inNest && m.hp < m.maxHp) {
@@ -1807,8 +1893,19 @@
           const nestAtkMult = inNest ? (1 + 0.3 * nestLv) : 1;
           const melt = d.strong === targetHero.kind;
           const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1));
-          if (m.kind === 'eye') {
-            const ang = Math.atan2(targetHero.y - m.y, targetHero.x - m.x);
+          const ang = Math.atan2(targetHero.y - m.y, targetHero.x - m.x);
+          const skill = m.skCd <= 0;
+          const label = inAmbush ? '기습! ' : melt ? '부식! ' : '';
+          const color = inAmbush ? '#fbbf24' : melt ? '#4ade80' : '#fff';
+
+          if (m.kind === 'eye' && skill) {
+            // 마법 눈알 스킬: 응시 광선
+            m.skCd = 8;
+            addFx('beam', m.x, m.y, '#f0abfc', { x2: targetHero.x, y2: targetHero.y, life: 0.3, maxLife: 0.3 });
+            addPopup(m.x, m.y - 0.5, '응시 광선!', '#f0abfc');
+            hurtHero(targetHero, dmg * 2, label, '#f0abfc');
+            targetHero.slowTimer = Math.max(targetHero.slowTimer, 2);
+          } else if (m.kind === 'eye') {
             state.projectiles.push({
               x: m.x,
               y: m.y,
@@ -1821,9 +1918,32 @@
               life: 0.9
             });
           } else {
-            targetHero.hp -= dmg;
-            addPopup(targetHero.x, targetHero.y - 0.3, (inAmbush ? '기습! -' : melt ? '부식! -' : '-') + dmg, inAmbush ? '#fbbf24' : melt ? '#4ade80' : '#ffffff');
-            addParticles(targetHero.x, targetHero.y, d.color, 4);
+            m.lunge = 0.14;
+            m.la = ang;
+            if (m.kind === 'golem' && skill) {
+              // 골렘 스킬: 대지 강타
+              m.skCd = 7;
+              addFx('ring', m.x, m.y, '#fb923c', { r: 1.4 });
+              addPopup(m.x, m.y - 0.5, '대지 강타!', '#fb923c');
+              triggerShake(3, 0.15);
+              for (let j = 0; j < state.heroes.length; j++) {
+                const h = state.heroes[j];
+                if (h.hp > 0 && Math.hypot(h.x - m.x, h.y - m.y) <= 1.4) {
+                  hurtHero(h, Math.round(dmg * 1.2), '', '#fb923c');
+                  h.stun = 1;
+                }
+              }
+            } else {
+              if (m.kind === 'slime' && skill) {
+                // 슬라임 스킬: 점액 뿌리기
+                m.skCd = 6;
+                targetHero.slowTimer = Math.max(targetHero.slowTimer, 3);
+                addPopup(m.x, m.y - 0.5, '점액 뿌리기!', '#4ade80');
+                addParticles(targetHero.x, targetHero.y, '#4ade80', 10);
+              }
+              hurtHero(targetHero, dmg, label, color);
+              addFx('slash', targetHero.x, targetHero.y, d.color, { ang });
+            }
           }
         }
         continue;
@@ -1864,6 +1984,7 @@
         if (preyTarget) {
           if (preyDist <= 0.65) {
             preyTarget.hp = 0;
+            preyTarget.revived = true;
             m.hunger = 100;
             const healPct = Math.min(1, 0.25 + 0.5 * gluttonyLv);
             m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * healPct));
@@ -1922,19 +2043,7 @@
 
   function updateHeroes(dt) {
     const harvestLv = getPerkLevel('harvest');
-    const nestLv = getPerkLevel('fertile_nest');
     const swampLv = getPerkLevel('sticky_swamp');
-
-    const applyNestDefense = (mon, rawDmg) => {
-      if (nestLv <= 0) return rawDmg;
-      const mx = Math.floor(mon.x);
-      const my = Math.floor(mon.y);
-      if (inBounds(mx, my) && state.grid[my][mx].shape === 'nest') {
-        const reduce = Math.min(0.6, 0.25 * nestLv);
-        return Math.max(1, Math.round(rawDmg * (1 - reduce)));
-      }
-      return rawDmg;
-    };
 
     for (let i = state.heroes.length - 1; i >= 0; i--) {
       const h = state.heroes[i];
@@ -1951,8 +2060,16 @@
       }
 
       const hd = HERO_DEFS[h.kind];
+      if (h.flash > 0) h.flash -= dt;
+      if (h.lunge > 0) h.lunge -= dt;
+      if (h.guard > 0) h.guard -= dt;
       if (h.atkCd > 0) h.atkCd -= dt;
+      if (h.skCd > 0) h.skCd -= dt;
       if (h.slowTimer > 0) h.slowTimer = Math.max(0, h.slowTimer - dt);
+      if (h.stun > 0) {
+        h.stun -= dt;
+        continue;
+      }
 
       // 1) 사거리 내 몬스터 공격
       let targetMon = null;
@@ -1969,37 +2086,58 @@
       }
 
       if (targetMon) {
+        const skill = h.skCd <= 0;
+        if (h.kind === 'knight' && skill) {
+          // 방패 기사 스킬: 방패 올리기
+          h.skCd = 8;
+          h.guard = 2.5;
+          addPopup(h.x, h.y - 0.5, '방패 올리기!', '#7dd3fc');
+        }
         if (h.atkCd <= 0) {
           h.atkCd = hd.atkCd;
+          const ang = Math.atan2(targetMon.y - h.y, targetMon.x - h.x);
           if (h.kind === 'mage') {
-            const ang = Math.atan2(targetMon.y - h.y, targetMon.x - h.x);
+            // 화염 술사 스킬: 화염 폭발 (큰 화염구)
+            if (skill) {
+              h.skCd = 6;
+              addPopup(h.x, h.y - 0.5, '화염 폭발!', '#fb923c');
+            }
             state.projectiles.push({
               x: h.x,
               y: h.y,
               vx: Math.cos(ang) * 5.6,
               vy: Math.sin(ang) * 5.6,
-              dmg: h.atk,
-              pierce: false,
-              hitIds: {},
+              dmg: skill ? Math.round(h.atk * 1.5) : h.atk,
+              aoe: skill ? 1.3 : 0,
               fromHero: true,
               color: '#fb923c',
               life: 1.0
             });
-          } else if (hd.aoe) {
-            for (let j = 0; j < state.monsters.length; j++) {
-              const m = state.monsters[j];
-              if (m.hp > 0 && Math.hypot(m.x - h.x, m.y - h.y) <= 1.35) {
-                const dmg = applyNestDefense(m, Math.round(h.atk * heroDmgMult(h.kind, m.kind)));
-                m.hp -= dmg;
-                addPopup(m.x, m.y - 0.3, '-' + dmg, '#fb923c');
-              }
-            }
-            triggerShake(2.5, 0.12);
           } else {
-            const dmg = applyNestDefense(targetMon, Math.round(h.atk * heroDmgMult(h.kind, targetMon.kind)));
-            targetMon.hp -= dmg;
-            addPopup(targetMon.x, targetMon.y - 0.3, '-' + dmg, '#fca5a5');
-            addParticles(targetMon.x, targetMon.y, '#fca5a5', 4);
+            h.lunge = 0.14;
+            h.la = ang;
+            if (hd.aoe) {
+              // 보스 용사: 평타도 광역, 스킬 성검 강림은 더 넓고 2배
+              const r = skill ? 2 : 1.35;
+              if (skill) {
+                h.skCd = 9;
+                addPopup(h.x, h.y - 0.6, '성검 강림!', '#fde047');
+              }
+              addFx('ring', h.x, h.y, skill ? '#fde047' : '#fb923c', { r });
+              triggerShake(skill ? 4 : 2.5, skill ? 0.2 : 0.12);
+              for (let j = 0; j < state.monsters.length; j++) {
+                const m = state.monsters[j];
+                if (m.hp > 0 && Math.hypot(m.x - h.x, m.y - h.y) <= r) {
+                  hurtMon(m, h.atk * (skill ? 2 : 1), h.kind, skill ? '#fde047' : '#fb923c');
+                }
+              }
+            } else {
+              // 견습 용사 스킬: 기합 베기 (세 번째 공격마다 2배)
+              const kiai = h.kind === 'novice' && ++h.hits % 3 === 0;
+              if (kiai) addPopup(h.x, h.y - 0.5, '기합!', '#7dd3fc');
+              hurtMon(targetMon, h.atk * (kiai ? 2 : 1), h.kind, '#fca5a5');
+              addFx('slash', targetMon.x, targetMon.y, kiai ? '#7dd3fc' : '#f1f5f9', { ang, big: kiai });
+            }
           }
         }
         continue;
@@ -2078,20 +2216,18 @@
 
       let removed = false;
       if (p.fromHero) {
-        const nestLv = getPerkLevel('fertile_nest');
         for (let j = 0; j < state.monsters.length; j++) {
           const m = state.monsters[j];
           if (m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < 0.42) {
-            let dmg = Math.round(p.dmg * heroDmgMult('mage', m.kind));
-            if (nestLv > 0) {
-              const mx = Math.floor(m.x);
-              const my = Math.floor(m.y);
-              if (inBounds(mx, my) && state.grid[my][mx].shape === 'nest') {
-                dmg = Math.max(1, Math.round(dmg * (1 - Math.min(0.6, 0.25 * nestLv))));
+            if (p.aoe) {
+              addFx('ring', p.x, p.y, '#fb923c', { r: p.aoe });
+              for (let k = 0; k < state.monsters.length; k++) {
+                const o = state.monsters[k];
+                if (o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) <= p.aoe) hurtMon(o, p.dmg, 'mage', '#fb923c');
               }
+            } else {
+              hurtMon(m, p.dmg, 'mage', '#fb923c');
             }
-            m.hp -= dmg;
-            addPopup(m.x, m.y - 0.3, '-' + dmg, '#fb923c');
             addParticles(p.x, p.y, p.color, 5);
             state.projectiles.splice(i, 1);
             removed = true;
@@ -2103,9 +2239,7 @@
           const h = state.heroes[j];
           if (h.hp > 0 && Math.hypot(h.x - p.x, h.y - p.y) < 0.44) {
             const res = HERO_DEFS[h.kind].projRes || 0;
-            const dmg = Math.max(1, Math.round(p.dmg * (1 - res)));
-            h.hp -= dmg;
-            addPopup(h.x, h.y - 0.3, (p.crit ? '기습! -' : '-') + dmg, p.crit ? '#fbbf24' : '#c084fc');
+            hurtHero(h, Math.max(1, Math.round(p.dmg * (1 - res))), p.crit ? '기습! ' : '', p.crit ? '#fbbf24' : '#c084fc');
             addParticles(p.x, p.y, p.color, 5);
             state.projectiles.splice(i, 1);
             removed = true;
@@ -2133,6 +2267,11 @@
       if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
+    for (let i = state.fx.length - 1; i >= 0; i--) {
+      state.fx[i].life -= dt;
+      if (state.fx[i].life <= 0) state.fx.splice(i, 1);
+    }
+
     if (state.shakeTime > 0) {
       state.shakeTime = Math.max(0, state.shakeTime - dt);
     }
@@ -2155,6 +2294,7 @@
       }
 
       updateMonsters(dt);
+      updateCore(dt);
       updateHeroes(dt);
       updateProjectiles(dt);
 
@@ -2174,6 +2314,9 @@
 
         state.wave++;
         state.projectiles = [];
+        // 쓰러져 있던 해골은 바로 일으키고, 마지막 순간에 죽은 몬스터는 정리
+        state.monsters.forEach(m => { if (m.hp <= 0 && m.down > 0) reviveSkeleton(m); });
+        state.monsters = state.monsters.filter(m => m.hp > 0);
         updateRecord();
         state.pendingBonusMsg = `웨이브 ${clearedWave} 클리어! (+${bonus}점 · 곡괭이 +${pickGain}${healTxt})`;
 
@@ -2298,9 +2441,15 @@
     g.drawImage(SPRITES[spriteKey], Math.round(ox), Math.round(oy), size, size);
   }
 
-  function drawSprite(spriteKey, cx, cy, scale = 0.9) {
+  // ent를 넘기면 공격 시 앞으로 튀어나가는 동작과 피격 번쩍임을 함께 그린다
+  function drawSprite(spriteKey, cx, cy, scale = 0.9, ent) {
     const size = Math.round(tileSize * scale);
-    blitSprite(ctx, spriteKey, cx * tileSize - size / 2, cy * tileSize - size / 2, size);
+    if (ent && ent.lunge > 0) {
+      const push = Math.sin(Math.PI * ent.lunge / 0.14) * 0.2;
+      cx += Math.cos(ent.la) * push;
+      cy += Math.sin(ent.la) * push;
+    }
+    blitSprite(ctx, ent && ent.flash > 0 ? spriteKey + 'W' : spriteKey, cx * tileSize - size / 2, cy * tileSize - size / 2, size);
   }
 
   function render() {
@@ -2467,12 +2616,20 @@
       ctx.restore();
     }
 
-    // 3) 몬스터 렌더링
+    // 3) 몬스터 렌더링 (쓰러진 해골은 흐리게)
     for (let i = 0; i < state.monsters.length; i++) {
       const m = state.monsters[i];
-      drawSprite(m.kind, m.x, m.y, 0.9);
+      if (m.hp <= 0) {
+        if (m.down > 0) {
+          ctx.globalAlpha = 0.35;
+          drawSprite(m.kind, m.x, m.y + 0.15, 0.7);
+          ctx.globalAlpha = 1;
+        }
+        continue;
+      }
+      drawSprite(m.kind, m.x, m.y, 0.9, m);
       if (m.hp < m.maxHp) {
-        drawHpBar(m.x, m.y - 0.44, m.hp / m.maxHp, '#4ade80');
+        drawHpBar(m.x, m.y - 0.5, m.hp / m.maxHp, '#4ade80');
       }
     }
 
@@ -2484,21 +2641,65 @@
     strokeRoundRect(corePx + 2, corePy + 2, tileSize - 4, tileSize - 4, rad);
     drawSprite('core', state.core.x + 0.5, state.core.y + 0.5, 1);
 
-    // 5) 용사 렌더링
+    // 5) 용사 렌더링 (방패 올리기 · 기절 표시 포함)
     for (let i = 0; i < state.heroes.length; i++) {
       const h = state.heroes[i];
-      drawSprite(h.kind, h.x, h.y, h.kind === 'boss' ? 1.1 : 0.9);
-      drawHpBar(h.x, h.y - 0.46, h.hp / h.maxHp, '#f87171');
+      drawSprite(h.kind, h.x, h.y, h.kind === 'boss' ? 1.1 : 0.9, h);
+      drawHpBar(h.x, h.y - 0.52, h.hp / h.maxHp, '#f87171');
+      if (h.guard > 0) {
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(h.x * tileSize, h.y * tileSize, tileSize * 0.52, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (h.stun > 0) {
+        ctx.fillStyle = '#fde047';
+        for (let k = 0; k < 2; k++) {
+          const a = state.time * 9 + k * Math.PI;
+          ctx.fillRect(h.x * tileSize + Math.cos(a) * tileSize * 0.3 - 2, h.y * tileSize - tileSize * 0.6 + Math.sin(a) * 2, 4, 4);
+        }
+      }
     }
 
-    // 6) 투사체
+    // 6) 투사체 (네모난 탄 + 꼬리)
     for (let i = 0; i < state.projectiles.length; i++) {
       const p = state.projectiles[i];
+      const sz = p.aoe ? 9 : p.crit ? 7 : 5;
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x * tileSize, p.y * tileSize, p.crit ? 4.5 : 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      for (let k = 0; k < 3; k++) {
+        const q = sz - k * 2;
+        ctx.globalAlpha = 1 - k * 0.3;
+        ctx.fillRect((p.x - p.vx * k * 0.025) * tileSize - q / 2, (p.y - p.vy * k * 0.025) * tileSize - q / 2, q, q);
+      }
+      ctx.globalAlpha = 1;
     }
+
+    // 6-2) 공격 이펙트
+    ctx.lineCap = 'round';
+    for (let i = 0; i < state.fx.length; i++) {
+      const f = state.fx[i];
+      const t = 1 - f.life / f.maxLife;
+      const fx = f.x * tileSize;
+      const fy = f.y * tileSize;
+      ctx.globalAlpha = 1 - t * t;
+      ctx.strokeStyle = f.color;
+      ctx.beginPath();
+      if (f.type === 'slash') {
+        const a = f.ang - 1.2 + t * 1.6;
+        ctx.lineWidth = f.big ? 5 : 3;
+        ctx.arc(fx - Math.cos(f.ang) * tileSize * 0.35, fy - Math.sin(f.ang) * tileSize * 0.35, tileSize * (f.big ? 0.6 : 0.45), a, a + 0.9);
+      } else if (f.type === 'ring') {
+        ctx.lineWidth = 4 - t * 3;
+        ctx.arc(fx, fy, tileSize * f.r * (0.25 + t * 0.75), 0, Math.PI * 2);
+      } else {
+        ctx.lineWidth = 5 - t * 4;
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(f.x2 * tileSize, f.y2 * tileSize);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
 
     // 7) 파티클
     for (let i = 0; i < state.particles.length; i++) {
@@ -2622,7 +2823,7 @@
         const div = document.createElement('div');
         div.className = 'card' + (unlocked ? '' : ' locked');
         div.innerHTML = unlocked
-          ? `<strong style="color:${d.color || '#fbbf24'}">[${title}] ${d.name}</strong>${d.desc}`
+          ? `<strong style="color:${d.color || '#fbbf24'}">[${title}] ${d.name}</strong>${d.desc}<br><strong>스킬</strong> ${d.skill}`
           : `<strong>[${title}] ???</strong>아직 조우하지 않았습니다.`;
         tabCodex.appendChild(div);
       });
