@@ -4,6 +4,7 @@
 //   eye      마법 눈알이 나올 흙 우선            golem 골렘 > 해골이 나올 흙 우선
 //   nest     2x2 방(번식 둥지)을 완성하는 흙 우선   ambush golem 방침 + 막다른 칸(매복실)에서 낳기
 //   swamp    점액 늪을 파서 길에 넣기
+//   bat      golem 방침 + 흡혈 박쥐 5마리까지 우선   nobat  golem 방침에서 박쥐 흙만 피하기 (비교용)
 //   balanced 진형 조건(슬라임 6 · 해골 4 · 골렘 2 · 눈알 3)에 모자란 종류 우선
 // 사용법: node tools/bot-smart.js [판수] [방침 목록] [난이도] ['{"easy":{"hpMult":1.2}}' 수치 덮어쓰기]
 // 환경 변수: KING=0~5 마왕 고정, TEST_HTML=다른 빌드 경로
@@ -16,9 +17,11 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
     const T = window.__t, S = T.state;
     for (const d in OVER) Object.assign(T.DIFF_DEFS[d], OVER[d]);
     const hide = () => document.querySelectorAll('.show').forEach(e => e.classList.remove('show'));
-    const NEED = { slime: 6, skeleton: 4, golem: 2, eye: 3 };
+    const NEED = { slime: 6, skeleton: 4, golem: 2, eye: 3, bat: 3 };
     const PERKPREF = {
       greedy: null, camp: null, long: null, deep: null,
+      bat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
+      nobat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
       nest: ['fertile_nest', 'harvest', 'gluttony', 'golden_pick', 'toxic_spore', 'sticky_swamp', 'mana_surge', 'ambush_master'],
       ambush: ['ambush_master', 'harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge'],
       swamp: ['sticky_swamp', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'toxic_spore', 'mana_surge', 'ambush_master'],
@@ -26,7 +29,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
       balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'ambush_master'],
       golem: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
     };
-    function counts() { const c = { slime: 0, skeleton: 0, golem: 0, eye: 0 }; S.monsters.forEach(m => c[m.kind]++); return c; }
+    function counts() { const c = { slime: 0, skeleton: 0, golem: 0, eye: 0, bat: 0 }; S.monsters.forEach(m => c[m.kind]++); return c; }
     function prep(strat) {
       for (let guard = 0; S.pickaxes > 0 && guard < 300; guard++) {
         const c0 = counts(); let best = null, bs = -1;
@@ -60,8 +63,12 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
             sc += Math.max(0, 6 - 2 * near);
           }
           if (strat === 'eye' && pred === 'eye') sc += 12;
-          if ((strat === 'golem' || strat === 'ambush') && pred === 'golem') sc += 12;
-          if ((strat === 'golem' || strat === 'ambush') && pred === 'skeleton') sc += 4;
+          if ((strat === 'golem' || strat === 'ambush' || strat === 'bat') && pred === 'golem') sc += 12;
+          if ((strat === 'golem' || strat === 'ambush' || strat === 'bat') && pred === 'skeleton') sc += 4;
+          if (strat === 'bat' && pred === 'bat') sc += c0.bat < 5 ? 9 : 2; // golem 방침 + 박쥐 5마리까지 우선
+          if (strat === 'nobat' && pred === 'bat') sc = -1;                  // 박쥐 흙은 파지 않는다 (비교용)
+          if (strat === 'nobat' && pred === 'golem') sc += 12;
+          if (strat === 'nobat' && pred === 'skeleton') sc += 4;
           if (strat === 'balanced' && pred && c0[pred] < NEED[pred]) sc += 10;
           if (sc > bs) { bs = sc; best = [x, y]; }
         }
@@ -87,7 +94,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
     }
     const out = {}; const byKing = {};
     for (const st of STR) {
-      let wins = 0; const wc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }, lc = { slime: 0, skeleton: 0, golem: 0, eye: 0 }; let losses = 0, wf = 0, lf = 0, lw = 0, len = 0;
+      let wins = 0; const wc = { slime: 0, skeleton: 0, golem: 0, eye: 0, bat: 0 }, lc = { slime: 0, skeleton: 0, golem: 0, eye: 0, bat: 0 }; let losses = 0, wf = 0, lf = 0, lw = 0, len = 0;
       for (let i = 0; i < N; i++) {
         const r = run(st); const bk = byKing[r.king] = byKing[r.king] || [0, 0]; bk[1]++;
         if (r.win) { wins++; bk[0]++; wf += r.forms; for (const k in wc) wc[k] += r.comp[k]; } len += r.len; if (!r.win) lw += r.wave; if (r.win) {} else { losses++; lf += r.forms; for (const k in lc) lc[k] += r.comp[k]; }

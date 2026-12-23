@@ -313,7 +313,7 @@ def main():
     print(len(out), 'sprites → design/tile-sprites.json')
     if len(sys.argv) > 1:
         sc = 6
-        sheet = Image.new('RGB', (8 * (N * sc + 10), 2 * (N * sc + 10)), (26, 36, 38))
+        sheet = Image.new('RGB', (8 * (N * sc + 10), -(-len(out) // 8) * (N * sc + 10)), (26, 36, 38))
         d = ImageDraw.Draw(sheet)
         for i, k in enumerate(out):
             X, Y = (i % 8) * (N * sc + 10) + 5, (i // 8) * (N * sc + 10) + 5

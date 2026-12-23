@@ -27,6 +27,9 @@ SPRITES = {
     'skeleton': ('해골 병사',   'monsters.jpg', (1678, 386, 1856, 537), 32, {}),
     'golem':    ('골렘',        'monsters.jpg', (571, 834, 711, 957), 32, {}),
     'eye':      ('마법 눈알',   'monsters.jpg', (1488, 834, 1627, 957), 32, {}),
+    'bat':      ('흡혈 박쥐',   'monsters2.jpg', (68, 975, 154, 1042), 32, {'bri': 1.45, 'sat': 1.6, 'tol': 30,
+                 # 시안의 미니 그림은 너무 작아 얼굴이 뭉개지므로 눈과 송곳니를 찍어 주고, 날고 있게 5줄 올린다
+                 'lift': 5, 'paint': {(14, 20): '#ffd23c', (18, 20): '#ffd23c', (15, 22): '#ffffff', (17, 22): '#ffffff'}}),
 }
 # 마왕 6종 (판마다 무작위로 한 명이 나온다)
 KINGS = {
@@ -58,11 +61,14 @@ def fg_mask(a, tol):
     return ~seen
 
 
-def convert(src, box, n, colors=15, tol=42, sat=1.35, con=1.25, bri=1.12, cutb=0.0):
+def convert(src, box, n, colors=15, tol=42, sat=1.35, con=1.25, bri=1.12, cutb=0.0, drop=None):
     im = Image.open(os.path.join(ROOT, 'ref', src)).convert('RGB')
     sc = im.size[0] / 2000
     im = im.crop(tuple(int(v * sc) for v in box))
     m = fg_mask(np.asarray(im).astype(int), tol)
+    if drop:  # 캐릭터가 아닌 장식 지우기: 잘라낸 그림 안의 (x0, y0, x1, y1) 비율 영역
+        hh, ww = m.shape
+        m[int(hh * drop[1]):int(hh * drop[3]), int(ww * drop[0]):int(ww * drop[2])] = False
     if cutb:  # 발밑 그림자 잘라내기
         m[int(m.shape[0] * (1 - cutb)):] = False
     ys, xs = np.where(m)
@@ -119,7 +125,15 @@ def draw(sprite, scale):
 def main():
     result = {}
     for key, (name, src, box, n, kw) in {**SPRITES, **KINGS}.items():
-        result[key] = to_sprite(name, *convert(src, box, n, **kw))
+        kw = dict(kw)
+        lift, paint = kw.pop('lift', 0), kw.pop('paint', {})
+        sp = result[key] = to_sprite(name, *convert(src, box, n, **kw))
+        for (x, y), color in paint.items():  # 손으로 찍는 점 (변환 뒤 좌표)
+            ch = next((c for c, v in sp['pal'].items() if v == color), None) or CHARS[len(sp['pal']) - 1]
+            sp['pal'][ch] = color
+            sp['rows'][y] = sp['rows'][y][:x] + ch + sp['rows'][y][x + 1:]
+        if lift:
+            sp['rows'] = sp['rows'][lift:] + ['.' * n] * lift
     game = result
     with open(os.path.join(ROOT, 'ref-sprites.json'), 'w', encoding='utf-8') as f:
         json.dump(game, f, ensure_ascii=False, indent=1)
