@@ -911,7 +911,7 @@
     { name: '철갑 마왕', desc: '마왕 체력 +2 · 웨이브마다 첫 피격을 막음' },
     { name: '꼬마 마왕', desc: '웨이브 클리어마다 곡괭이 +2' },
     { name: '암흑 술사', desc: '마법 눈알 공격력 +40%' },
-    { name: '마수왕',    desc: '포효가 5초마다 · 더 넓게(3.2칸)' },
+    { name: '마수왕',    desc: '포효가 4초마다 · 더 넓게(3.2칸)' },
     { name: '타락 군주', desc: '해골 병사가 한 번 더 되살아남 (체력 30%)' },
     { name: '공허 군주', desc: '몬스터 상한 +6' }
   ];
@@ -1687,7 +1687,7 @@
     sfx('born');
   }
 
-  // 마왕의 포효: 용사가 코앞까지 오면 주변을 날려 버린다 (10초마다)
+  // 마왕의 포효: 용사가 코앞까지 오면 주변을 날려 버린다 (10초마다, 마수왕은 4초마다 · 더 넓게)
   function updateCore(dt) {
     if (state.coreCd > 0) {
       state.coreCd -= dt;
@@ -1698,7 +1698,7 @@
     const r = kingIs(4) ? 3.2 : 2.4;
     const near = state.heroes.filter(h => h.hp > 0 && Math.hypot(h.x - cx, h.y - cy) < r);
     if (!near.some(h => Math.hypot(h.x - cx, h.y - cy) < r - 0.7)) return;
-    state.coreCd = kingIs(4) ? 5 : 10;
+    state.coreCd = kingIs(4) ? 4 : 10;
     addFx('ring', cx, cy, '#f43f5e', { r, life: 0.4, maxLife: 0.4 });
     addPopup(cx, cy - 0.7, '마왕의 포효!', '#f43f5e');
     sfx('boom');
