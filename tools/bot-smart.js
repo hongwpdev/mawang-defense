@@ -21,15 +21,16 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
     const NEED = { slime: 6, skeleton: 4, golem: 2, eye: 3, bat: 3 };
     const PERKPREF = {
       greedy: null, camp: null, long: null, deep: null,
-      bat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
-      nobat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
-      nest: ['fertile_nest', 'harvest', 'gluttony', 'golden_pick', 'toxic_spore', 'sticky_swamp', 'mana_surge', 'ambush_master'],
-      ambush: ['ambush_master', 'harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge'],
-      swamp: ['sticky_swamp', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'toxic_spore', 'mana_surge', 'ambush_master'],
-      eye: ['mana_surge', 'ambush_master', 'harvest', 'golden_pick', 'fertile_nest', 'sticky_swamp', 'toxic_spore', 'gluttony'],
-      balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'ambush_master'],
-      golem: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
-      route: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
+      bat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'split', 'mana_surge', 'ambush_master'],
+      nobat: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'split', 'mana_surge', 'ambush_master'],
+      nest: ['fertile_nest', 'harvest', 'gluttony', 'golden_pick', 'toxic_spore', 'split', 'sticky_swamp', 'mana_surge', 'ambush_master'],
+      ambush: ['ambush_master', 'harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'split', 'mana_surge'],
+      swamp: ['sticky_swamp', 'harvest', 'golden_pick', 'fertile_nest', 'gluttony', 'toxic_spore', 'split', 'mana_surge', 'ambush_master'],
+      eye: ['mana_surge', 'ambush_master', 'harvest', 'golden_pick', 'fertile_nest', 'sticky_swamp', 'toxic_spore', 'split', 'gluttony'],
+      balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'split', 'ambush_master'],
+      golem: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'split', 'mana_surge', 'ambush_master'],
+      slime: ['split', 'toxic_spore', 'fertile_nest', 'harvest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'ambush_master'],
+      route: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'split', 'mana_surge', 'ambush_master'],
     };
     function counts() { const c = { slime: 0, skeleton: 0, golem: 0, eye: 0, bat: 0 }; S.monsters.forEach(m => c[m.kind]++); return c; }
     function prep(strat) {
@@ -65,6 +66,8 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
             sc += Math.max(0, 6 - 2 * near);
           }
           if (strat === 'eye' && pred === 'eye') sc += 12;
+          if (strat === 'slime' && pred === 'slime') sc += c0.slime < 10 ? 9 : 0; // 슬라임 10마리까지 우선 (분열 · 산성 폭발 빌드)
+          if (strat === 'slime' && pred === 'skeleton') sc += 4;
           const g = strat === 'golem' || strat === 'ambush' || strat === 'bat' || strat === 'route';
           if (g && pred === 'golem') sc += 12;
           if (g && pred === 'skeleton') sc += 4;
@@ -89,7 +92,10 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
         for (let t = 0; S.phase === 'wave' && t < 60 * 900; t++) T.update(1 / 60);
         if (S.phase === 'prep') continue; // 카드는 2웨이브마다
         if (S.phase !== 'perk') break;
-        const pool = T.PERK_DEFS.slice().sort(() => Math.random() - 0.5).slice(0, T.DIFF_DEFS[DIFF].perkChoices);
+        // 게임과 같은 방식으로 고르게 섞는다 (sort에 무작위 비교를 넣으면 목록 앞쪽 카드가 더 자주 뽑힌다)
+        const pool = T.PERK_DEFS.slice();
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        pool.length = T.DIFF_DEFS[DIFF].perkChoices;
         const pref = PERKPREF[strat];
         if (pref) pool.sort((a, b) => pref.indexOf(a.id) - pref.indexOf(b.id));
         T.selectPerk(pool[0], (r => r < 0.02 ? 3 : r < 0.12 ? 2 : 1)(Math.random())); /* 카드 등급도 게임과 같은 확률로 */ hide();
