@@ -438,7 +438,7 @@
       </div>
       <div class="card">
         <strong style="color:#c084fc">5. 10웨이브 완주 & 변이 카드</strong>
-        쓰러진 용사는 흙의 재료가 됩니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요. 마력이 짙은 흙에서는 <strong>마법 눈알</strong>, 암반에 붙은 흙(양분 1~2)에서는 슬라임 대신 <strong>흡혈 박쥐</strong>가 태어납니다.<br>
+        쓰러진 용사는 옆 흙에 묘표(✝)를 남기고 거름이 됩니다. 기사 · 견습은 양분, 술사 · 사제는 마력을 많이 남깁니다. 슬라임 확산과 용사 처치로 흙을 키워 <strong>슬라임 → 해골 병사 → 골렘</strong>을 불러내세요. 흙이 기름질수록 <strong>희귀(1.4배) · 전설(2배)</strong> 등급이 잘 태어납니다. 마력이 짙은 흙에서는 <strong>마법 눈알</strong>, 암반에 붙은 흙(양분 1~2)에서는 슬라임 대신 <strong>흡혈 박쥐</strong>가 태어납니다.<br>
         매 웨이브 클리어 시 <strong>곡괭이</strong>(하 +4, 중·상 +3)를 받고, <strong>2웨이브마다 변이 카드</strong>(상 난이도는 2장 중 1장)를 골라 나만의 던전 빌드를 완성하세요. 카드는 드물게 <strong style="color:#60a5fa">희귀</strong>(10% · 2레벨)나 <strong style="color:#facc15">전설</strong>(2% · 3레벨)로 나옵니다. 마지막에는 <strong>10웨이브 최종 용사 파티</strong>를 격파하세요!
       </div>
     </div>
@@ -942,6 +942,7 @@
     { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (4배 → 5배 → 6배...)' },
     { id: 'mana_surge',    name: '마력 폭주',   tag: '저격 빌드', color: '#c084fc', desc: '마법 눈알의 공격 속도가 +30% 빨라집니다.' },
     { id: 'toxic_spore',   name: '산성 폭발',   tag: '물량 빌드', color: '#4ade80', desc: '슬라임 사망 시 주변 적에게 자폭 피해(18)와 3초 둔화(-40%)를 줍니다.' },
+    { id: 'split', ic: 'slime', name: '분열', tag: '물량 빌드', color: '#86efac', desc: '슬라임이 쓰러지면 작은 슬라임 1마리로 갈라집니다. (레벨마다 +1마리)' },
     { id: 'fertile_nest',  name: '비옥한 둥지', tag: '물량 빌드', color: '#34d399', desc: '번식 둥지 안 몬스터의 공격력 +30%, 받는 피해 -25%.' },
     { id: 'gluttony',      name: '탐식의 본능', tag: '흡수 빌드', color: '#fb923c', desc: '재료 흡수 시 체력 50% 추가 회복 & 공격력이 영구적으로 +3 증가합니다.' },
     { id: 'harvest',       name: '거름 수확',   tag: '육성 빌드', color: '#a3e635', desc: '용사 처치 시 주변 흙에 환원되는 양분과 마력이 +1씩 증가합니다.' },
@@ -1029,7 +1030,7 @@
       startPick: 7,
       wavePick: 3,
       maxCoreHp: 4,
-      hpMult: 1.28,
+      hpMult: 1.5,
       atkMult: 1.18,
       speedMult: 1.08,
       hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
@@ -1916,7 +1917,8 @@
     setTut(saveData.tut || state.difficulty !== 'easy' ? 0 : 1); // 튜토리얼은 하 난이도 첫 판에만
   }
 
-  function spawnMonster(kind, tx, ty) {
+  // q: 흙이 그 몬스터에 필요한 것보다 얼마나 기름진가 (굴착으로 태어날 때만. 번식 · 분열은 항상 일반 등급)
+  function spawnMonster(kind, tx, ty, q) {
     if (state.monsters.length >= maxMon()) return null;
     const d = MONSTER_DEFS[kind];
     let sx = tx;
@@ -1964,12 +1966,20 @@
       skCd: 2 + Math.random() * 3,
       moveTarget: null
     };
+    // 몬스터 등급: 일반 / 희귀(능력치 1.4배) / 전설(2배). 흙이 기름질수록 잘 나온다
+    const r = Math.random();
+    m.g = q == null ? 0 : r < 0.02 + 0.04 * q ? 2 : r < 0.1 + 0.15 * q ? 1 : 0;
+    if (m.g) {
+      m.maxHp = m.hp = Math.round(d.hp * (m.g > 1 ? 2 : 1.4));
+      m.atk = Math.round(d.atk * (m.g > 1 ? 2 : 1.4));
+    }
     state.monsters.push(m);
     markSeen('m_' + kind);
     return m;
   }
 
-  function enrichAround(tx, ty, nutAdd, manaAdd) {
+  // by: 거름이 된 용사 종류. 그 흙에 묘표를 세워 누가 남긴 거름인지 보여 준다
+  function enrichAround(tx, ty, nutAdd, manaAdd, by) {
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
     for (let i = 0; i < dirs.length; i++) {
       const nx = tx + dirs[i][0];
@@ -1978,6 +1988,7 @@
         const c = state.grid[ny][nx];
         if (nutAdd > 0) c.nutrient = Math.min(6, c.nutrient + nutAdd);
         if (manaAdd > 0) c.mana = Math.min(5, c.mana + manaAdd);
+        if (by) c.by = by;
       }
     }
   }
@@ -2020,7 +2031,8 @@
       ? ` · ${LANDMARK_INFO[cell.landmark].name}(${LANDMARK_INFO[cell.landmark].desc})`
       : '';
     const digTxt = isDiggable(x, y) ? ' · 탭해 굴착' : ' · 인접 통로 필요';
-    uiInfo.textContent = `흙 (양분 ${cell.nutrient} / 마력 ${cell.mana}) · ${predTxt}${lmTxt}${digTxt}`;
+    const byTxt = cell.by ? ` · ${HERO_DEFS[cell.by].name}의 거름` : '';
+    uiInfo.textContent = `흙 (양분 ${cell.nutrient} / 마력 ${cell.mana})${byTxt} · ${predTxt}${lmTxt}${digTxt}`;
   }
 
   function digTile(x, y) {
@@ -2051,6 +2063,8 @@
     }
 
     const pred = getPredictedSpawn(cell);
+    // 흙이 이 몬스터에 필요한 것보다 얼마나 기름진가 → 등급 확률 (파면 양분이 지워지므로 미리 잰다)
+    const q = pred === 'eye' ? cell.mana - 2 : pred && cell.nutrient - (MONSTER_DEFS[pred].soil || 1);
     const hadOre = cell.landmark === 'ore';
 
     state.pickaxes -= 1;
@@ -2079,12 +2093,13 @@
     recalculateCore();
 
     if (pred) {
-      const mon = spawnMonster(pred, x, y);
+      const mon = spawnMonster(pred, x, y, q);
       if (mon) {
+        const gn = mon.g ? GRADES[mon.g].name + ' ' : '';
         addParticles(x + 0.5, y + 0.5, MONSTER_DEFS[pred].color, 10);
-        addPopup(x + 0.5, y + 0.45, `${MONSTER_DEFS[pred].name} 탄생!`, MONSTER_DEFS[pred].color);
-        sfx('born');
-        msgParts.push(`${MONSTER_DEFS[pred].name} 탄생`);
+        addPopup(x + 0.5, y + 0.45, `${gn}${MONSTER_DEFS[pred].name} 탄생!`, mon.g ? GRADES[mon.g].color : MONSTER_DEFS[pred].color);
+        sfx(mon.g ? 'ore' : 'born');
+        msgParts.push(`${gn}${MONSTER_DEFS[pred].name} 탄생`);
       } else {
         addPopup(x + 0.5, y + 0.45, '몬스터 최대치!', '#f87171');
         msgParts.push('몬스터 최대치 도달');
@@ -2222,6 +2237,7 @@
     const toxicLv = getPerkLevel('toxic_spore');
     const nestLv = getPerkLevel('fertile_nest');
     const gluttonyLv = getPerkLevel('gluttony');
+    const splitLv = getPerkLevel('split');
 
     for (let i = state.monsters.length - 1; i >= 0; i--) {
       const m = state.monsters[i];
@@ -2256,6 +2272,17 @@
           }
         }
         state.monsters.splice(i, 1);
+        // 분열: 쓰러진 슬라임이 작은 슬라임(체력 · 공격력 절반)으로 갈라진다. 작은 슬라임은 다시 갈라지지 않는다
+        for (let k = 0; m.kind === 'slime' && !m.mini && k < splitLv; k++) {
+          const s = spawnMonster('slime', Math.floor(m.x), Math.floor(m.y));
+          if (s) {
+            s.mini = 1;
+            s.maxHp = s.hp = 16;
+            s.atk = 3;
+            s.x = m.x + (k - (splitLv - 1) / 2) * 0.3;
+            s.y = m.y;
+          }
+        }
         continue;
       }
 
@@ -2520,7 +2547,8 @@
         const hd = HERO_DEFS[h.kind];
         const hx = Math.floor(h.x);
         const hy = Math.floor(h.y);
-        enrichAround(hx, hy, hd.nutDrop + harvestLv, hd.manaDrop + harvestLv);
+        enrichAround(hx, hy, hd.nutDrop + harvestLv, hd.manaDrop + harvestLv, h.kind);
+        addPopup(h.x, h.y + 0.3, `거름 양분+${hd.nutDrop + harvestLv} 마력+${hd.manaDrop + harvestLv}`, '#a3e635');
         state.score += (h.kind === 'boss' ? 250 : 40 + state.wave * 8) * DIFF_DEFS[state.difficulty].scoreMult;
         addParticles(h.x, h.y, '#fbbf24', 12);
         state.kills++;
@@ -2890,7 +2918,7 @@
         rare = true;
       }
       div.innerHTML = `
-        <img class="ic" src="${ICONS[p.id]}" alt="">
+        <img class="ic" src="${ICONS[p.ic || p.id]}" alt="">
         <div>
           <div class="perk-head">
             <span class="perk-title" style="color:${p.color}">${p.name}</span>
@@ -3050,6 +3078,15 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
           }
+          if (cell.by) {
+            // 용사의 묘표: 누가 거름이 된 흙인지 알려 주는 흰 십자 (눈금 줄 사이, 오른쪽)
+            ctx.fillStyle = '#000';
+            ctx.fillRect(px + ts - 3 * u - 3, py + 2 * u + 1, u + 2, 4 * u + 2);
+            ctx.fillRect(px + ts - 4 * u - 3, py + 3 * u + 1, 3 * u + 2, u + 2);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(px + ts - 3 * u - 2, py + 2 * u + 2, u, 4 * u);
+            ctx.fillRect(px + ts - 4 * u - 2, py + 3 * u + 2, 3 * u, u);
+          }
         } else {
           ctx.fillStyle = '#17131f';
           ctx.fillRect(px, py, ts, ts);
@@ -3123,8 +3160,17 @@
       }
       // 제 매복실에 숨어 있는 몬스터는 반투명하게 그린다
       const hid = Math.floor(m.x) === Math.floor(m.hx) && Math.floor(m.y) === Math.floor(m.hy) && state.grid[Math.floor(m.y)][Math.floor(m.x)].shape === 'ambush';
+      if (m.g) {
+        // 희귀 · 전설 몬스터는 발밑에 등급 색 빛이 깔리고 몸집이 조금 크다
+        ctx.fillStyle = GRADES[m.g].color;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(m.x * ts, (m.y + 0.4) * ts, ts * 0.66, ts * 0.26, 0, 0, 7);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       if (hid) ctx.globalAlpha = 0.45;
-      drawSprite(m.kind, m.x, m.y, m.kind === 'golem' ? 1.25 : 1.05, m);
+      drawSprite(m.kind, m.x, m.y, (m.kind === 'golem' ? 1.25 : 1.05) * (1 + 0.12 * m.g) * (m.mini ? 0.7 : 1), m);
       ctx.globalAlpha = 1;
       if (m.hp < m.maxHp) {
         drawHpBar(m.x, m.y - 0.5, m.hp / m.maxHp, '#4ade80');
@@ -3304,7 +3350,7 @@
       owned.forEach(p => {
         const div = document.createElement('div');
         div.className = 'card row';
-        div.innerHTML = `<img class="ic" src="${ICONS[p.id]}" alt=""><div><strong style="color:${p.color}">${p.name} (Lv.${getPerkLevel(p.id)})</strong>${p.desc}</div>`;
+        div.innerHTML = `<img class="ic" src="${ICONS[p.ic || p.id]}" alt=""><div><strong style="color:${p.color}">${p.name} (Lv.${getPerkLevel(p.id)})</strong>${p.desc}</div>`;
         tabPerks.appendChild(div);
       });
     }
