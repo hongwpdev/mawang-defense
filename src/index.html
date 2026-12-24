@@ -2315,6 +2315,7 @@
           const skill = m.skCd <= 0;
           const label = inAmbush ? '기습! ' : melt ? (m.kind === 'eye' ? '저격! ' : m.kind === 'bat' ? '흡혈! ' : '부식! ') : '';
           const color = inAmbush ? '#fbbf24' : melt ? '#4ade80' : '#fff';
+          if (inAmbush) addFx('ring', targetHero.x, targetHero.y, '#fbbf24', { r: 0.7 }); // 기습은 노란 고리로 표시
 
           if (m.kind === 'eye' && skill) {
             // 마법 눈알 스킬: 응시 광선
@@ -2392,8 +2393,8 @@
         }
       }
       if (chaseHero) {
-        // 박쥐는 멀리서 쫓으므로 벽에 막히지 않게 길을 따라 날아간다
-        const way = bat ? getShortestPath(mx, my, Math.floor(chaseHero.x), Math.floor(chaseHero.y)) : [];
+        // 벽 너머의 용사를 곧장 쫓으면 벽에 막혀 제자리걸음을 하므로 길을 따라 쫓는다
+        const way = getShortestPath(mx, my, Math.floor(chaseHero.x), Math.floor(chaseHero.y));
         if (way[2]) moveEntityToward(m, way[1].x + 0.5, way[1].y + 0.5, d.speed * dt);
         else moveEntityToward(m, chaseHero.x, chaseHero.y, d.speed * dt);
         continue;
@@ -2447,21 +2448,24 @@
       //    '용사가 지나올 길(붉은 선)' 가운데 태어난 칸에서 가장 가까운 칸을 제 자리로 삼아,
       //    거기서 LEASH칸 넘게 벗어나면(용사나 먹이를 쫓은 뒤) 길을 따라 돌아온다.
       //    길은 굴을 팔 때마다 바뀌므로 자리도 따라 바뀐다. 슬라임은 멀리 돌아다니며 흙을 고루 기름지게 한다
-      const lurk = state.grid[Math.floor(m.hy)][Math.floor(m.hx)].shape === 'ambush';
       let gx = m.hx;
       let gy = m.hy;
-      if (!lurk) {
-        let gd = 99;
-        for (const path of state.corePaths) {
-          for (const q of path) {
-            const dd = Math.hypot(q.x + 0.5 - m.hx, q.y + 0.5 - m.hy);
-            if (dd < gd) {
-              gd = dd;
-              gx = q.x + 0.5;
-              gy = q.y + 0.5;
-            }
+      let gd = 99;
+      for (const path of state.corePaths) {
+        for (const q of path) {
+          const dd = Math.hypot(q.x + 0.5 - m.hx, q.y + 0.5 - m.hy);
+          if (dd < gd) {
+            gd = dd;
+            gx = q.x + 0.5;
+            gy = q.y + 0.5;
           }
         }
+      }
+      // 매복실이 길에서 2칸 넘게 멀어지면(굴을 더 파서 길이 바뀌면) 숨어 있어 봐야 용사가 지나가지 않으므로 길목으로 나온다
+      const lurk = gd < 2.1 && state.grid[Math.floor(m.hy)][Math.floor(m.hx)].shape === 'ambush';
+      if (lurk) {
+        gx = m.hx;
+        gy = m.hy;
       }
       const leash = m.kind === 'slime' ? 99 : LEASH;
       if (lurk || Math.hypot(m.x - gx, m.y - gy) > leash) {
@@ -3110,7 +3114,11 @@
         }
         continue;
       }
+      // 제 매복실에 숨어 있는 몬스터는 반투명하게 그린다
+      const hid = Math.floor(m.x) === Math.floor(m.hx) && Math.floor(m.y) === Math.floor(m.hy) && state.grid[Math.floor(m.y)][Math.floor(m.x)].shape === 'ambush';
+      if (hid) ctx.globalAlpha = 0.45;
       drawSprite(m.kind, m.x, m.y, m.kind === 'golem' ? 1.25 : 1.05, m);
+      ctx.globalAlpha = 1;
       if (m.hp < m.maxHp) {
         drawHpBar(m.x, m.y - 0.5, m.hp / m.maxHp, '#4ade80');
       }
