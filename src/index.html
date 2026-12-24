@@ -975,12 +975,12 @@
       name: '하 · 입문',
       color: '#4ade80',
       startPick: 9,
-      wavePick: 4,
+      wavePick: 3,
       maxCoreHp: 5,
-      hpMult: 1.25,
-      atkMult: 1.16,
+      hpMult: 0.95,
+      atkMult: 1.0,
       speedMult: 0.96,
-      hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
+      hpGrow: 0.2,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.14,  // 웨이브마다 용사 공격력이 늘어나는 폭
       // 맵: gates 입구 수 / rocks [2x2, 막대(1x3·3x1), 1x1] 바위 개수 / poor 흙의 양분이 1 낮을 확률
       gates: 1,
@@ -988,13 +988,13 @@
       poor: 0,
       maxMon: 28,
       // 난이도별 규칙: heal 2=웨이브마다 / 1=보스 웨이브만 / 0=없음, forecast 2=구성+추천 진형 / 1=구성 / 0=인원수만
-      heal: 2,
+      heal: 1,
       forecast: 2,
       perkChoices: 3,
       scoreMult: 1,
       next: 'normal',
       unlockText: '',
-      desc: '힐러 없음 · 보스는 마지막에만 · 웨이브마다 마왕 체력 회복 · 추천 진형 안내. 클리어 시 [중] 해금.'
+      desc: '용사가 약함 · 힐러는 6웨이브부터 · 기름진 흙 · 추천 진형 안내. 클리어 시 [중] 해금.'
     },
     normal: {
       id: 'normal',
@@ -2108,11 +2108,11 @@
   /* =========================================================
    * 8. 웨이브 생성 & 예고 (10웨이브 완주 + 무한 모드)
    * ========================================================= */
-  // 난이도별 용사 구성. 하: 힐러 없음 · 보스는 10웨이브만 / 상: 3웨이브부터 힐러 · 7웨이브 중간 보스 · 기사가 선두
+  // 난이도별 용사 구성. 하: 힐러는 6웨이브부터 / 상: 3웨이브부터 힐러 · 7웨이브 중간 보스 · 기사가 선두
   function buildWaveList(waveNum) {
     const list = baseWaveList(waveNum);
     if (state.difficulty === 'easy') {
-      return list.map(k => k === 'healer' ? 'novice' : k === 'boss' && waveNum < 10 ? 'knight' : k);
+      return list.map(k => k === 'healer' && waveNum < 6 ? 'novice' : k);
     }
     if (state.difficulty === 'hard') {
       if (waveNum === 3 || waveNum === 4) list[0] = 'healer';
