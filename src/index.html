@@ -916,6 +916,7 @@
     { name: '공허 군주', desc: '몬스터 상한 +6' }
   ];
   const GOLEM_MAX = 3; // 던전에 동시에 둘 수 있는 골렘 수
+  const LEASH = 2.5; // 몬스터가 제 자리(길목)에서 배회하는 반경(칸)
   const kingIs = n => state.king === n - 1; // n = 1~6
   const kingKey = () => 'king' + (state.king + 1);
   const kingText = () => `이번 판의 마왕: ${KING_DEFS[state.king].name} · ${KING_DEFS[state.king].desc}`;
@@ -2442,19 +2443,38 @@
         }
       }
 
-      // 4) 매복실에서 태어난 몬스터는 배회하지 않고 제 매복실로 돌아가 숨는다
-      const hcx = Math.floor(m.hx);
-      const hcy = Math.floor(m.hy);
-      if (state.grid[hcy][hcx].shape === 'ambush') {
-        const back = mx === hcx && my === hcy ? [] : getShortestPath(mx, my, hcx, hcy);
+      // 4) 몬스터는 길목을 지킨다. 매복실에서 태어났으면 제 매복실로 돌아가 숨고, 그 밖에는
+      //    '용사가 지나올 길(붉은 선)' 가운데 태어난 칸에서 가장 가까운 칸을 제 자리로 삼아,
+      //    거기서 LEASH칸 넘게 벗어나면(용사나 먹이를 쫓은 뒤) 길을 따라 돌아온다.
+      //    길은 굴을 팔 때마다 바뀌므로 자리도 따라 바뀐다. 슬라임은 멀리 돌아다니며 흙을 고루 기름지게 한다
+      const lurk = state.grid[Math.floor(m.hy)][Math.floor(m.hx)].shape === 'ambush';
+      let gx = m.hx;
+      let gy = m.hy;
+      if (!lurk) {
+        let gd = 99;
+        for (const path of state.corePaths) {
+          for (const q of path) {
+            const dd = Math.hypot(q.x + 0.5 - m.hx, q.y + 0.5 - m.hy);
+            if (dd < gd) {
+              gd = dd;
+              gx = q.x + 0.5;
+              gy = q.y + 0.5;
+            }
+          }
+        }
+      }
+      const leash = m.kind === 'slime' ? 99 : LEASH;
+      if (lurk || Math.hypot(m.x - gx, m.y - gy) > leash) {
+        const back = getShortestPath(mx, my, Math.floor(gx), Math.floor(gy));
         if (back[1]) moveEntityToward(m, back[1].x + 0.5, back[1].y + 0.5, d.speed * dt);
-        else moveEntityToward(m, m.hx, m.hy, d.speed * dt);
+        else moveEntityToward(m, gx, gy, d.speed * dt);
+        m.moveTarget = null;
         continue;
       }
 
-      // 5) 통로 배회
+      // 5) 제 자리 근처(LEASH칸 안)의 통로만 배회
       if (!m.moveTarget || Math.hypot(m.moveTarget.x - m.x, m.moveTarget.y - m.y) < 0.12) {
-        const nbs = getNeighbors(mx, my);
+        const nbs = getNeighbors(mx, my).filter(n => Math.hypot(n.x + 0.5 - gx, n.y + 0.5 - gy) <= leash);
         if (nbs.length > 0) {
           const pick = nbs[Math.floor(Math.random() * nbs.length)];
           m.moveTarget = { x: pick.x + 0.5, y: pick.y + 0.5 };
