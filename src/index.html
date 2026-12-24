@@ -413,12 +413,12 @@
     <div id="tab-rules" class="card-list">
       <div class="card">
         <strong style="color:#a18aff">1. 인접 굴착 & 마왕 자동 배치</strong>
-        이미 뚫린 통로의 상하좌우만 굴착할 수 있습니다. 입구에서 가장 먼 길 끝으로 마왕이 자동 이동하며, <strong>붉은 선</strong>이 용사가 지나올 길입니다. 상 난이도는 입구가 2곳입니다. 새 게임마다 입구와 초기 동굴이 바뀝니다.
+        이미 뚫린 통로의 상하좌우만 굴착할 수 있습니다. 입구에서 가장 먼 길 끝으로 마왕이 자동 이동하며, <strong>붉은 선</strong>이 용사가 지나올 길입니다. 몬스터는 태어난 곳에서 가까운 붉은 선 위를 지킵니다(슬라임은 돌아다니며 흙을 기름지게 합니다). 상 난이도는 입구가 2곳입니다. 새 게임마다 입구와 초기 동굴이 바뀝니다.
       </div>
       <div class="card">
         <strong style="color:#4ade80">2. 파낸 '모양' 시너지 (2가지)</strong>
         • <strong>번식 둥지 (2×2+ 넓은 방 · 초록)</strong>: 몬스터 체력 회복 + 번식 2배 + 슬라임 확산 1.5배<br>
-        • <strong>매복실 (3면이 막힌 1칸 포켓 · 노랑)</strong>: 여기서 태어난 몬스터는 돌아다니지 않고 숨어 있다가 기습합니다. 뛰쳐나온 뒤 8초까지 <strong>치명타 3배</strong>, 싸움이 끝나면 돌아옵니다
+        • <strong>매복실 (3면이 막힌 1칸 포켓 · 노랑)</strong>: 여기서 태어난 몬스터는 돌아다니지 않고 숨어 있다가 기습합니다. <strong>첫 일격은 기절</strong>, 뛰쳐나온 뒤 8초까지 <strong>치명타 4배</strong>. 싸움이 끝나면 돌아와 체력을 회복합니다
       </div>
       <div class="card">
         <strong style="color:#fbbf24">3. 핵심 지형물 (3가지)</strong>
@@ -894,7 +894,7 @@
     slime:    { name: '슬라임',    soil: 1, hp: 32,  atk: 5,  speed: 0.55, atkCd: 1.25, range: 0.75, prey: null,       spreadCd: 5.2, strong: 'knight', weak: 'mage', color: '#4ade80', skill: '점액 뿌리기 · 6초마다 공격한 용사를 3초간 느리게 만듭니다.', desc: '양분 1~2에서 탄생. 주변 흙에 양분을 퍼뜨리는 던전의 기반. 방패 기사의 갑옷을 녹여 2배 피해를 주지만 불에는 2배로 약합니다.' },
     skeleton: { name: '해골 병사', soil: 3, hp: 62,  atk: 11, speed: 1.15, atkCd: 0.95, range: 0.8,  prey: 'slime',    spreadCd: 0,   resist: 'mage', weak: 'healer', color: '#e8e0c8', skill: '되살아나기 · 처음 쓰러지면 2.5초 뒤 체력 절반으로 다시 일어섭니다.', desc: '양분 3~5에서 탄생. 슬라임이 살을 녹여 발라낸 뼈로 수를 불립니다. 뼈는 불에 타지 않아 화염 술사의 피해를 절반만 받지만, 치유 사제의 성스러운 탄에는 2배로 약합니다.' },
     golem:    { name: '골렘',      soil: 6, hp: 150, atk: 20, speed: 0.6,  atkCd: 1.3,  range: 0.85, prey: 'skeleton', spreadCd: 0,   resist: 'boss',   color: '#fb923c', skill: '대지 강타 · 7초마다 주변 용사 모두에게 피해를 주고 1초 기절시킵니다.', desc: '던전에 최대 3마리. 양분이 가득 찬 흙(6)에서만 탄생. 느리지만 단단하고, 번식하지 않는 대신 해골을 재료로 흡수할수록 공격력이 자랍니다. 보스 용사의 공격을 절반만 받습니다.' },
-    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,   strong: 'healer', color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 2 이상이면서 양분 이상인 흙에서 탄생(화염 술사·치유 사제가 쓰러진 자리). 직선 시야 원거리 터렛. 뒤에 숨은 치유 사제를 저격해 2배 피해. 매복실에서 치명타 3배.' },
+    eye:      { name: '마법 눈알', hp: 56,  atk: 14, speed: 0,    atkCd: 1.2,  range: 3.6,  prey: null,       spreadCd: 0,   strong: 'healer', color: '#c084fc', skill: '응시 광선 · 8초마다 2배 피해의 광선을 쏘고 2초간 느리게 만듭니다.', desc: '마력 2 이상이면서 양분 이상인 흙에서 탄생(화염 술사·치유 사제가 쓰러진 자리). 직선 시야 원거리 터렛. 뒤에 숨은 치유 사제를 저격해 2배 피해. 매복실에서 치명타 4배.' },
     bat:      { name: '흡혈 박쥐', hp: 28,  atk: 6,  speed: 1.9,  atkCd: 0.7,  range: 0.75, prey: null,       spreadCd: 0,   strong: 'mage', weak: 'knight', color: '#f472b6', skill: '흡혈 · 준 피해의 절반만큼 체력을 회복합니다.', desc: '암반에 붙은 흙(양분 1~2)에서 슬라임 대신 탄생. 암반을 따라 굴을 파면 모을 수 있습니다. 멀리서도 냄새를 맡고 날아가 뒤쪽의 화염 술사·치유 사제부터 물어뜯습니다. 화염 술사에게 2배 피해를 주지만 몸이 약해 방패 기사에게는 2배로 맞습니다.' }
   };
 
@@ -916,6 +916,7 @@
     { name: '공허 군주', desc: '몬스터 상한 +6' }
   ];
   const GOLEM_MAX = 3; // 던전에 동시에 둘 수 있는 골렘 수
+  const LEASH = 2.5; // 몬스터가 제 자리(길목)에서 배회하는 반경(칸)
   const kingIs = n => state.king === n - 1; // n = 1~6
   const kingKey = () => 'king' + (state.king + 1);
   const kingText = () => `이번 판의 마왕: ${KING_DEFS[state.king].name} · ${KING_DEFS[state.king].desc}`;
@@ -938,7 +939,7 @@
   }
 
   const PERK_DEFS = [
-    { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (3배 → 4배 → 5배...)' },
+    { id: 'ambush_master', name: '기습의 달인', tag: '매복 빌드', color: '#fbbf24', desc: '매복실 치명타 배율이 +1배 증가합니다. (4배 → 5배 → 6배...)' },
     { id: 'mana_surge',    name: '마력 폭주',   tag: '저격 빌드', color: '#c084fc', desc: '마법 눈알의 공격 속도가 +30% 빨라집니다.' },
     { id: 'toxic_spore',   name: '산성 폭발',   tag: '물량 빌드', color: '#4ade80', desc: '슬라임 사망 시 주변 적에게 자폭 피해(18)와 3초 둔화(-40%)를 줍니다.' },
     { id: 'fertile_nest',  name: '비옥한 둥지', tag: '물량 빌드', color: '#34d399', desc: '번식 둥지 안 몬스터의 공격력 +30%, 받는 피해 -25%.' },
@@ -963,7 +964,7 @@
 
   const SHAPE_INFO = {
     nest:   { name: '번식 둥지', color: '#4ade80', desc: '체력 회복 + 번식 2배 + 슬라임 확산 1.5배' },
-    ambush: { name: '매복실',    color: '#fbbf24', desc: '여기서 태어난 몬스터가 숨어 있다 기습 · 뛰쳐나온 뒤 8초까지 치명타 3배' }
+    ambush: { name: '매복실',    color: '#fbbf24', desc: '여기서 태어난 몬스터가 숨어 있다 기습 · 첫 일격은 기절 · 뛰쳐나온 뒤 8초까지 치명타 4배' }
   };
 
   const DIFF_ORDER = ['easy', 'normal', 'hard'];
@@ -976,7 +977,7 @@
       startPick: 9,
       wavePick: 4,
       maxCoreHp: 5,
-      hpMult: 1.1,
+      hpMult: 1.07,
       atkMult: 1.0,
       speedMult: 0.96,
       hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
@@ -1003,7 +1004,7 @@
       startPick: 8,
       wavePick: 3,
       maxCoreHp: 5,
-      hpMult: 1.03,
+      hpMult: 0.95,
       atkMult: 1.05,
       speedMult: 1.0,
       hpGrow: 0.2,   // 웨이브마다 용사 체력이 늘어나는 폭
@@ -1028,10 +1029,10 @@
       startPick: 7,
       wavePick: 3,
       maxCoreHp: 4,
-      hpMult: 1.13,
-      atkMult: 1.1,
+      hpMult: 1.28,
+      atkMult: 1.18,
       speedMult: 1.08,
-      hpGrow: 0.2,   // 웨이브마다 용사 체력이 늘어나는 폭
+      hpGrow: 0.22,   // 웨이브마다 용사 체력이 늘어나는 폭
       atkGrow: 0.14,  // 웨이브마다 용사 공격력이 늘어나는 폭
       gates: 2,
       rocks: [3, 3, 4],
@@ -2264,7 +2265,7 @@
       const cell = inBounds(mx, my) ? state.grid[my][mx] : null;
       const inNest = cell && cell.shape === 'nest';
       // 매복실 안에 있거나 뛰쳐나온 지 8초 안이면 기습(치명타) 상태
-      if (cell && cell.shape === 'ambush') m.amb = 8;
+      if (cell && cell.shape === 'ambush') m.amb = 8, m.fs = 1; // fs: 숨었다 나온 뒤의 첫 일격이 남아 있다
       else if (m.amb > 0) m.amb -= dt;
       const inAmbush = m.amb > 0;
 
@@ -2272,8 +2273,9 @@
       if (m.skCd > 0) m.skCd -= dt;
       if (m.breedCd > 0) m.breedCd -= dt * (inNest ? 2.0 : 1.0);
 
-      if (inNest && m.hp < m.maxHp) {
-        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.04 * dt);
+      // 번식 둥지와 매복실 안에서는 체력을 회복한다 (초당 8%)
+      if ((inNest || cell && cell.shape === 'ambush') && m.hp < m.maxHp) {
+        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.08 * dt);
       }
 
       if (m.kind === 'slime') {
@@ -2306,7 +2308,7 @@
       if (targetHero) {
         if (m.atkCd <= 0) {
           m.atkCd = m.kind === 'eye' ? d.atkCd / (1 + 0.3 * manaSurgeLv) : d.atkCd;
-          const critMult = inAmbush ? (3 + ambushLv) : 1;
+          const critMult = inAmbush ? (4 + ambushLv) : 1;
           const nestAtkMult = inNest ? (1 + 0.3 * nestLv) : 1;
           const melt = d.strong === targetHero.kind;
           const dmg = Math.round(m.atk * critMult * nestAtkMult * (melt ? 2 : 1) * (state.form.all ? 1.15 : 1) * (m.kind === 'eye' && kingIs(3) ? 1.4 : 1) * (m.kind === 'bat' && state.form.bat ? 1.5 : 1));
@@ -2314,6 +2316,12 @@
           const skill = m.skCd <= 0;
           const label = inAmbush ? '기습! ' : melt ? (m.kind === 'eye' ? '저격! ' : m.kind === 'bat' ? '흡혈! ' : '부식! ') : '';
           const color = inAmbush ? '#fbbf24' : melt ? '#4ade80' : '#fff';
+          if (inAmbush) {
+            addFx('ring', targetHero.x, targetHero.y, '#fbbf24', { r: 0.7 }); // 기습은 노란 고리로 표시
+            // 숨었다 나온 뒤의 첫 일격은 용사를 1.2초 기절시킨다 (눈알은 늘 매복실 안이라 제외)
+            if (m.fs && m.kind !== 'eye') targetHero.stun = Math.max(targetHero.stun || 0, 1.2);
+            m.fs = 0;
+          }
 
           if (m.kind === 'eye' && skill) {
             // 마법 눈알 스킬: 응시 광선
@@ -2391,8 +2399,8 @@
         }
       }
       if (chaseHero) {
-        // 박쥐는 멀리서 쫓으므로 벽에 막히지 않게 길을 따라 날아간다
-        const way = bat ? getShortestPath(mx, my, Math.floor(chaseHero.x), Math.floor(chaseHero.y)) : [];
+        // 벽 너머의 용사를 곧장 쫓으면 벽에 막혀 제자리걸음을 하므로 길을 따라 쫓는다
+        const way = getShortestPath(mx, my, Math.floor(chaseHero.x), Math.floor(chaseHero.y));
         if (way[2]) moveEntityToward(m, way[1].x + 0.5, way[1].y + 0.5, d.speed * dt);
         else moveEntityToward(m, chaseHero.x, chaseHero.y, d.speed * dt);
         continue;
@@ -2442,19 +2450,41 @@
         }
       }
 
-      // 4) 매복실에서 태어난 몬스터는 배회하지 않고 제 매복실로 돌아가 숨는다
-      const hcx = Math.floor(m.hx);
-      const hcy = Math.floor(m.hy);
-      if (state.grid[hcy][hcx].shape === 'ambush') {
-        const back = mx === hcx && my === hcy ? [] : getShortestPath(mx, my, hcx, hcy);
+      // 4) 몬스터는 길목을 지킨다. 매복실에서 태어났으면 제 매복실로 돌아가 숨고, 그 밖에는
+      //    '용사가 지나올 길(붉은 선)' 가운데 태어난 칸에서 가장 가까운 칸을 제 자리로 삼아,
+      //    거기서 LEASH칸 넘게 벗어나면(용사나 먹이를 쫓은 뒤) 길을 따라 돌아온다.
+      //    길은 굴을 팔 때마다 바뀌므로 자리도 따라 바뀐다. 슬라임은 멀리 돌아다니며 흙을 고루 기름지게 한다
+      let gx = m.hx;
+      let gy = m.hy;
+      let gd = 99;
+      for (const path of state.corePaths) {
+        for (const q of path) {
+          const dd = Math.hypot(q.x + 0.5 - m.hx, q.y + 0.5 - m.hy);
+          if (dd < gd) {
+            gd = dd;
+            gx = q.x + 0.5;
+            gy = q.y + 0.5;
+          }
+        }
+      }
+      // 매복실이 길에서 2칸 넘게 멀어지면(굴을 더 파서 길이 바뀌면) 숨어 있어 봐야 용사가 지나가지 않으므로 길목으로 나온다
+      const lurk = gd < 2.1 && state.grid[Math.floor(m.hy)][Math.floor(m.hx)].shape === 'ambush';
+      if (lurk) {
+        gx = m.hx;
+        gy = m.hy;
+      }
+      const leash = m.kind === 'slime' ? 99 : LEASH;
+      if (lurk || Math.hypot(m.x - gx, m.y - gy) > leash) {
+        const back = getShortestPath(mx, my, Math.floor(gx), Math.floor(gy));
         if (back[1]) moveEntityToward(m, back[1].x + 0.5, back[1].y + 0.5, d.speed * dt);
-        else moveEntityToward(m, m.hx, m.hy, d.speed * dt);
+        else moveEntityToward(m, gx, gy, d.speed * dt);
+        m.moveTarget = null;
         continue;
       }
 
-      // 5) 통로 배회
+      // 5) 제 자리 근처(LEASH칸 안)의 통로만 배회
       if (!m.moveTarget || Math.hypot(m.moveTarget.x - m.x, m.moveTarget.y - m.y) < 0.12) {
-        const nbs = getNeighbors(mx, my);
+        const nbs = getNeighbors(mx, my).filter(n => Math.hypot(n.x + 0.5 - gx, n.y + 0.5 - gy) <= leash);
         if (nbs.length > 0) {
           const pick = nbs[Math.floor(Math.random() * nbs.length)];
           m.moveTarget = { x: pick.x + 0.5, y: pick.y + 0.5 };
@@ -3090,7 +3120,11 @@
         }
         continue;
       }
+      // 제 매복실에 숨어 있는 몬스터는 반투명하게 그린다
+      const hid = Math.floor(m.x) === Math.floor(m.hx) && Math.floor(m.y) === Math.floor(m.hy) && state.grid[Math.floor(m.y)][Math.floor(m.x)].shape === 'ambush';
+      if (hid) ctx.globalAlpha = 0.45;
       drawSprite(m.kind, m.x, m.y, m.kind === 'golem' ? 1.25 : 1.05, m);
+      ctx.globalAlpha = 1;
       if (m.hp < m.maxHp) {
         drawHpBar(m.x, m.y - 0.5, m.hp / m.maxHp, '#4ade80');
       }

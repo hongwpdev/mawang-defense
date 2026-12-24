@@ -5,6 +5,7 @@
 //   nest     2x2 방(번식 둥지)을 완성하는 흙 우선   ambush golem 방침 + 막다른 칸(매복실)에서 낳기
 //   swamp    점액 늪을 파서 길에 넣기
 //   bat      golem 방침 + 흡혈 박쥐 5마리까지 우선   nobat  golem 방침에서 박쥐 흙만 피하기 (비교용)
+//   route    golem 방침 + 용사가 지나올 길에 붙은 흙에서 낳기
 //   balanced 진형 조건(슬라임 6 · 해골 4 · 골렘 2 · 눈알 3)에 모자란 종류 우선
 // 사용법: node tools/bot-smart.js [판수] [방침 목록] [난이도] ['{"easy":{"hpMult":1.2}}' 수치 덮어쓰기]
 // 환경 변수: KING=0~5 마왕 고정, TEST_HTML=다른 빌드 경로
@@ -28,6 +29,7 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
       eye: ['mana_surge', 'ambush_master', 'harvest', 'golden_pick', 'fertile_nest', 'sticky_swamp', 'toxic_spore', 'gluttony'],
       balanced: ['harvest', 'fertile_nest', 'golden_pick', 'gluttony', 'sticky_swamp', 'mana_surge', 'toxic_spore', 'ambush_master'],
       golem: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
+      route: ['harvest', 'gluttony', 'fertile_nest', 'golden_pick', 'sticky_swamp', 'toxic_spore', 'mana_surge', 'ambush_master'],
     };
     function counts() { const c = { slime: 0, skeleton: 0, golem: 0, eye: 0, bat: 0 }; S.monsters.forEach(m => c[m.kind]++); return c; }
     function prep(strat) {
@@ -63,8 +65,11 @@ const N = Number(process.argv[2]) || 30; const STR = (process.argv[3]||'greedy,c
             sc += Math.max(0, 6 - 2 * near);
           }
           if (strat === 'eye' && pred === 'eye') sc += 12;
-          if ((strat === 'golem' || strat === 'ambush' || strat === 'bat') && pred === 'golem') sc += 12;
-          if ((strat === 'golem' || strat === 'ambush' || strat === 'bat') && pred === 'skeleton') sc += 4;
+          const g = strat === 'golem' || strat === 'ambush' || strat === 'bat' || strat === 'route';
+          if (g && pred === 'golem') sc += 12;
+          if (g && pred === 'skeleton') sc += 4;
+          // route: golem 방침 + 용사가 지나올 길(붉은 선)에 붙은 흙에서 낳기
+          if (strat === 'route' && pred && S.corePaths.some(p => p.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) === 1))) sc += 7;
           if (strat === 'bat' && pred === 'bat') sc += c0.bat < 5 ? 9 : 2; // golem 방침 + 박쥐 5마리까지 우선
           if (strat === 'nobat' && pred === 'bat') sc = -1;                  // 박쥐 흙은 파지 않는다 (비교용)
           if (strat === 'nobat' && pred === 'golem') sc += 12;
