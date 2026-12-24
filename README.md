@@ -99,7 +99,7 @@
 
 ```bash
 npm install          # 처음 한 번
-node build.js        # src/index.html → index.html (100,000바이트를 넘으면 실패)
+node build.js        # src/index.html → index.html (98,787바이트를 넘으면 실패: 스토어 한도 100,000 − 홍보 오버레이 1,213)
 node build.js --test # 자동 플레이용 test.html 생성 (전 난이도 개방, git에는 올리지 않음)
 ```
 

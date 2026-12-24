@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const { minify } = require('html-minifier-terser');
 
-const LIMIT = 100000; // 최종 파일 한도(바이트)
+const STORE_LIMIT = 100000; // 스토어 한도(바이트): 홍보 오버레이를 합친 최종 파일 기준
+const OVERLAY = 1213;       // 출시 전에 따로 붙이는 홍보 오버레이(#ps-ov) 크기
+const LIMIT = STORE_LIMIT - OVERLAY; // 빌드된 index.html의 한도
 const test = process.argv.includes('--test');
 
 (async () => {
@@ -35,7 +37,7 @@ const test = process.argv.includes('--test');
   const file = test ? 'test.html' : 'index.html';
   fs.writeFileSync(path.join(__dirname, file), out);
   const bytes = Buffer.byteLength(out);
-  console.log(`${file}: ${bytes} bytes (${(bytes / LIMIT * 100).toFixed(1)}% of ${LIMIT})`);
+  console.log(`${file}: ${bytes} bytes (한도 ${LIMIT}, 여유 ${LIMIT - bytes}) · 오버레이 병합 후 ${bytes + OVERLAY} / ${STORE_LIMIT}`);
   if (!test && bytes > LIMIT) {
     console.error('한도 초과!');
     process.exit(1);

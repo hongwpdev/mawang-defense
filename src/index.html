@@ -495,6 +495,7 @@
 <script>
 (() => {
   'use strict';
+  const $ = id => document.getElementById(id); // 용량을 줄이려고 짧은 이름으로 쓴다
 
   /* =========================================================
    * 1. 상수 및 8x8 도트 스프라이트
@@ -1052,67 +1053,67 @@
   /* =========================================================
    * 2. DOM 요소 및 게임 상태
    * ========================================================= */
-  const canvas = document.getElementById('gameCanvas');
+  const canvas = $('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const wrapEl = document.getElementById('canvas-wrap');
+  const wrapEl = $('canvas-wrap');
 
-  const uiDiff = document.getElementById('ui-diff');
-  const uiKing = document.getElementById('ui-king');
-  const uiWave = document.getElementById('ui-wave');
-  const uiMaze = document.getElementById('ui-maze');
-  const uiPerkCount = document.getElementById('ui-perk-count');
-  const uiStatusTag = document.getElementById('ui-status-tag');
-  const uiScore = document.getElementById('ui-score');
-  const uiHp = document.getElementById('ui-hp');
-  const uiPick = document.getElementById('ui-pick');
-  const uiInfo = document.getElementById('ui-info');
-  const cSlime = document.getElementById('c-slime');
-  const cSkeleton = document.getElementById('c-skeleton');
-  const cGolem = document.getElementById('c-golem');
-  const cEye = document.getElementById('c-eye');
-  const cBat = document.getElementById('c-bat');
+  const uiDiff = $('ui-diff');
+  const uiKing = $('ui-king');
+  const uiWave = $('ui-wave');
+  const uiMaze = $('ui-maze');
+  const uiPerkCount = $('ui-perk-count');
+  const uiStatusTag = $('ui-status-tag');
+  const uiScore = $('ui-score');
+  const uiHp = $('ui-hp');
+  const uiPick = $('ui-pick');
+  const uiInfo = $('ui-info');
+  const cSlime = $('c-slime');
+  const cSkeleton = $('c-skeleton');
+  const cGolem = $('c-golem');
+  const cEye = $('c-eye');
+  const cBat = $('c-bat');
 
   // 진형 보너스 표시줄 (누르면 조건과 효과를 안내 바에 보여 준다)
   const formEls = FORM_DEFS.map(d => {
     const el = document.createElement('span');
     el.textContent = d.name;
     el.addEventListener('click', () => { uiInfo.textContent = `[${d.name}] ${d.desc}`; });
-    document.getElementById('ui-forms').appendChild(el);
+    $('ui-forms').appendChild(el);
     return el;
   });
 
-  const btnWave = document.getElementById('btn-wave');
-  const btnSpeed = document.getElementById('btn-speed');
-  const btnCodex = document.getElementById('btn-codex');
-  const btnReset = document.getElementById('btn-reset');
+  const btnWave = $('btn-wave');
+  const btnSpeed = $('btn-speed');
+  const btnCodex = $('btn-codex');
+  const btnReset = $('btn-reset');
 
-  const mainScreen = document.getElementById('main-screen');
-  const mainDiffListEl = document.getElementById('main-diff-list');
-  const mainDescEl = document.getElementById('main-desc');
-  const titleCtx = document.getElementById('title-cv').getContext('2d');
-  const btnMainStart = document.getElementById('btn-main-start');
-  const btnMainCodex = document.getElementById('btn-main-codex');
-  const btnSound = document.getElementById('btn-sound');
-  const btnMainSound = document.getElementById('btn-main-sound');
+  const mainScreen = $('main-screen');
+  const mainDiffListEl = $('main-diff-list');
+  const mainDescEl = $('main-desc');
+  const titleCtx = $('title-cv').getContext('2d');
+  const btnMainStart = $('btn-main-start');
+  const btnMainCodex = $('btn-main-codex');
+  const btnSound = $('btn-sound');
+  const btnMainSound = $('btn-main-sound');
 
-  const modalCodex = document.getElementById('modal-codex');
-  const modalPerk = document.getElementById('modal-perk');
-  const modalReset = document.getElementById('modal-reset');
-  const codexStats = document.getElementById('codex-stats');
-  const tabRules = document.getElementById('tab-rules');
-  const tabPerks = document.getElementById('tab-perks');
-  const tabCodex = document.getElementById('tab-codex');
-  const tabBtnRules = document.getElementById('tab-btn-rules');
-  const tabBtnPerks = document.getElementById('tab-btn-perks');
-  const tabBtnCodex = document.getElementById('tab-btn-codex');
-  const perkSubtitle = document.getElementById('perk-subtitle');
-  const perkChoicesEl = document.getElementById('perk-choices');
-  const resultScreen = document.getElementById('result-screen');
-  const resultCtx = document.getElementById('result-cv').getContext('2d');
-  const btnRNext = document.getElementById('btn-r-next');
-  const btnREndless = document.getElementById('btn-r-endless');
-  const btnRRetry = document.getElementById('btn-r-retry');
-  const diffListEl = document.getElementById('diff-list');
+  const modalCodex = $('modal-codex');
+  const modalPerk = $('modal-perk');
+  const modalReset = $('modal-reset');
+  const codexStats = $('codex-stats');
+  const tabRules = $('tab-rules');
+  const tabPerks = $('tab-perks');
+  const tabCodex = $('tab-codex');
+  const tabBtnRules = $('tab-btn-rules');
+  const tabBtnPerks = $('tab-btn-perks');
+  const tabBtnCodex = $('tab-btn-codex');
+  const perkSubtitle = $('perk-subtitle');
+  const perkChoicesEl = $('perk-choices');
+  const resultScreen = $('result-screen');
+  const resultCtx = $('result-cv').getContext('2d');
+  const btnRNext = $('btn-r-next');
+  const btnREndless = $('btn-r-endless');
+  const btnRRetry = $('btn-r-retry');
+  const diffListEl = $('diff-list');
 
   let tileSize = 32;
   let TOP = 2; // 격자 위에 그리는 지상(하늘 · 지면 · 동굴 입구)의 높이(칸). 화면이 길면 하늘이 늘어난다
@@ -3444,18 +3445,18 @@
     setTut(0);
     const diff = DIFF_DEFS[state.difficulty];
     const record = !win && state.endless; // 이미 클리어한 뒤의 무한 모드 종료
-    const rTitle = document.getElementById('r-title');
+    const rTitle = $('r-title');
     rTitle.textContent = win ? { easy: '첫 방어 성공!', normal: '던전의 주인!', hard: '진정한 마왕!' }[diff.id] : record ? '무한 모드 종료' : 'GAME OVER';
     rTitle.style.color = win ? '#4ade80' : record ? '#ffd000' : '#ff3b3b';
-    document.getElementById('r-sub').textContent = win ? `[${diff.name}]\n10웨이브 최종 용사 파티를 격파했습니다!`
+    $('r-sub').textContent = win ? `[${diff.name}]\n10웨이브 최종 용사 파티를 격파했습니다!`
       : record ? `이미 지켜낸 던전에서 ${state.wave}웨이브까지 버텼습니다.`
       : state.wave <= 3 ? '용사들이 너무 빨리 들이닥쳤습니다.\n입구 근처 흙부터 파서 슬라임을 늘려 보세요.'
       : state.wave >= 9 ? '끝이 코앞이었습니다.\n한 번만 더!'
       : '던전이 무너졌습니다.\n진형 보너스를 하나라도 켜 두면 버티기 쉬워집니다.';
-    document.getElementById('r-badges').textContent = [state.score > state.bestAtStart && 'NEW RECORD', win && !state.hurt && 'PERFECT'].filter(Boolean).join(' · ');
+    $('r-badges').textContent = [state.score > state.bestAtStart && 'NEW RECORD', win && !state.hurt && 'PERFECT'].filter(Boolean).join(' · ');
 
     const next = win && DIFF_DEFS[diff.next];
-    const unlock = document.getElementById('r-unlock');
+    const unlock = $('r-unlock');
     unlock.classList.toggle('show', win);
     unlock.textContent = !next ? '모든 난이도(하 · 중 · 상)를 정복했습니다!'
       : wasCleared ? `[${next.name}] 난이도에 도전해 보세요!` : `[${next.name}] 난이도가 해금되었습니다!`;
@@ -3470,7 +3471,7 @@
       ['점수', state.score],
       ['최고 점수', saveData.bestScore]
     ];
-    document.getElementById('r-stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span>${r[1]}</div>`).join('');
+    $('r-stats').innerHTML = rows.map(r => `<div><span>${r[0]}</span>${r[1]}</div>`).join('');
 
     btnRNext.style.display = next ? '' : 'none';
     if (next) btnRNext.textContent = `[${next.label}] 바로 도전`;
@@ -3513,9 +3514,9 @@
   }
 
   function renderMainScreen(msg) {
-    document.getElementById('t-wave').textContent = String(saveData.bestWave).padStart(2, '0');
-    document.getElementById('t-score').textContent = String(saveData.bestScore).padStart(6, '0');
-    if (TEST_UNLOCK_ALL) document.getElementById('t-foot').textContent = 'TEST MODE · 전 난이도 개방';
+    $('t-wave').textContent = String(saveData.bestWave).padStart(2, '0');
+    $('t-score').textContent = String(saveData.bestScore).padStart(6, '0');
+    if (TEST_UNLOCK_ALL) $('t-foot').textContent = 'TEST MODE · 전 난이도 개방';
 
     mainDiffListEl.innerHTML = '';
     for (let i = 0; i < DIFF_ORDER.length; i++) {
@@ -3560,19 +3561,19 @@
     [1, '열 번이든 백 번이든 쫓아 들어가 주마. 각오해라!'],
     [0, '…부탁이다. 날, 절대 지켜라!']
   ];
-  const introEl = document.getElementById('intro');
-  const introText = document.getElementById('intro-text');
+  const introEl = $('intro');
+  const introText = $('intro-text');
   let introLine = 0;
   let introChars = 0;
   let introTimer = 0;
 
   function showIntroLine() {
     const [who, text] = INTRO[introLine];
-    const name = document.getElementById('intro-name');
+    const name = $('intro-name');
     name.textContent = who ? '용사' : '마왕';
     name.style.color = who ? '#7dd3fc' : '#f43f5e';
-    document.getElementById('intro-king').className = who ? '' : 'on';
-    document.getElementById('intro-hero').className = who ? 'on' : '';
+    $('intro-king').className = who ? '' : 'on';
+    $('intro-hero').className = who ? 'on' : '';
     introChars = 0;
     clearInterval(introTimer);
     introTimer = setInterval(() => { // 한 글자씩 찍는다
@@ -3582,8 +3583,8 @@
   }
 
   function playIntro() {
-    document.getElementById('intro-king').src = ICONS[state.phase === 'title' ? 'king1' : kingKey()];
-    document.getElementById('intro-hero').src = ICONS.boss;
+    $('intro-king').src = ICONS[state.phase === 'title' ? 'king1' : kingKey()];
+    $('intro-hero').src = ICONS.boss;
     introLine = 0;
     introEl.classList.add('show');
     showIntroLine();
@@ -3605,7 +3606,7 @@
     } else if (++introLine < INTRO.length) showIntroLine();
     else endIntro();
   });
-  document.getElementById('btn-main-intro').addEventListener('click', playIntro);
+  $('btn-main-intro').addEventListener('click', playIntro);
 
   /* 튜토리얼: 하 난이도 첫 판에 단계별로 한 줄씩 안내한다. 끝내거나 건너뛰면 saveData.tut = 1 */
   const TUT = [
@@ -3617,7 +3618,7 @@
     '⑤ 같은 몬스터를 모으면 진형 보너스가 켜집니다. 위쪽 진형 이름을 누르면 조건이 보입니다.',
     '⑥ 2웨이브마다 변이 카드를 한 장 고릅니다. 이제 10웨이브까지 마왕을 지키세요!'
   ];
-  const tutEl = document.getElementById('tut');
+  const tutEl = $('tut');
 
   // n단계 안내를 띄운다. 0이면 숨기고, 마지막 단계를 넘기면 다 본 것으로 저장한다
   function setTut(n) {
@@ -3628,13 +3629,13 @@
     }
     state.tut = n;
     tutEl.style.display = n ? '' : 'none';
-    document.getElementById('tut-text').textContent = TUT[n];
+    $('tut-text').textContent = TUT[n];
     btnWave.classList.toggle('pulse', n === 2);
     resizeCanvas();
   }
   // from 단계일 때만 다음 단계로 넘긴다
   const tutNext = from => { if (state.tut === from) setTut(from + 1); };
-  document.getElementById('tut-skip').addEventListener('click', () => setTut(TUT.length));
+  $('tut-skip').addEventListener('click', () => setTut(TUT.length));
 
   function openDifficultyModal() {
     diffListEl.innerHTML = '';
@@ -3729,7 +3730,7 @@
     modalCodex.classList.add('show');
   });
 
-  document.getElementById('btn-codex-close').addEventListener('click', () => {
+  $('btn-codex-close').addEventListener('click', () => {
     modalCodex.classList.remove('show');
   });
 
@@ -3769,7 +3770,7 @@
 
   btnRNext.addEventListener('click', () => initGame(DIFF_DEFS[state.difficulty].next));
   btnRRetry.addEventListener('click', () => initGame(state.difficulty));
-  document.getElementById('btn-r-main').addEventListener('click', openMainScreen);
+  $('btn-r-main').addEventListener('click', openMainScreen);
 
   btnReset.addEventListener('click', openDifficultyModal);
   uiDiff.style.cursor = 'pointer';
@@ -3781,7 +3782,7 @@
     modalCodex.classList.add('show');
   });
 
-  document.getElementById('btn-reset-main').addEventListener('click', openMainScreen);
+  $('btn-reset-main').addEventListener('click', openMainScreen);
 
   // 타이틀 화면 키보드 조작: ↑↓ 난이도 선택, Enter/Space 시작
   window.addEventListener('keydown', (ev) => {
@@ -3798,7 +3799,7 @@
     ev.preventDefault();
   });
 
-  document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+  $('btn-reset-cancel').addEventListener('click', () => {
     modalReset.classList.remove('show');
   });
 
